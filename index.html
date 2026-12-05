@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MyFin Personal — 個人資産・支出管理アプリ</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+    }
+    .paypay-gradient {
+      background: linear-gradient(135deg, #ff0033 0%, #e11d48 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-6">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-15 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center shadow-inner">
+          <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
+            MyFin Personal
+            <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">個人資産・支出統合</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">PayPay・銀行7行・クレカ5枚・ICOCA/CokeON 一元管理</p>
+        </div>
+      </div>
+
+      <!-- Month Selector & Sync Status -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700">
+          <button id="prevMonthBtn" class="p-1.5 hover:bg-slate-700 rounded-md text-slate-300 transition" title="前月">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="currentMonthLabel" class="px-2.5 text-xs sm:text-sm font-semibold tabular-nums min-w-[92px] text-center">2026年12月</span>
+          <button id="nextMonthBtn" class="p-1.5 hover:bg-slate-700 rounded-md text-slate-300 transition" title="翌月">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Sync Status Pill -->
+        <button onclick="openAuthModal()" id="syncStatusBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-2.5 py-2 rounded-lg transition" title="クラウド同期・アカウント設定">
+          <span id="syncIndicatorDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="syncStatusText" class="hidden sm:inline">同期設定</span>
+          <i data-lucide="cloud" class="w-4 h-4 sm:hidden text-slate-300"></i>
+        </button>
+
+        <button onclick="openQuickAddModal()" class="hidden md:flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>支出を記録</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden md:block bg-slate-900/95 border-t border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-6 flex gap-6 text-sm font-medium">
+        <button data-tab="dashboard" class="nav-tab active py-2.5 border-b-2 border-rose-500 text-white flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>ダッシュボード
+        </button>
+        <button data-tab="transactions" class="nav-tab py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2">
+          <i data-lucide="receipt" class="w-4 h-4"></i>明細・PayPay履歴
+        </button>
+        <button data-tab="accounts" class="nav-tab py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2">
+          <i data-lucide="landmark" class="w-4 h-4"></i>口座・カード・電子マネー
+        </button>
+        <button data-tab="schedule" class="nav-tab py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2">
+          <i data-lucide="calendar-clock" class="w-4 h-4"></i>固定費・引き落とし予定
+        </button>
+        <button data-tab="settings" class="nav-tab py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2">
+          <i data-lucide="sliders" class="w-4 h-4"></i>データ管理・予算設定
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-6">
+
+    <!-- Quick Action Bar (Always accessible for instant PayPay / CokeON / ICOCA logging) -->
+    <section class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 card-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-100 text-rose-600">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          </span>
+          <h2 class="text-xs sm:text-sm font-bold text-slate-800">よく使う支払い（1タップ入力プリセット）</h2>
+        </div>
+        <span class="text-[11px] text-slate-500">タップすると支払い方法が自動選択されます</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <button onclick="openPresetModal('paypay', '食費', 'スーパー・コンビニ')" class="flex items-center gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/80 text-left transition group">
+          <span class="w-8 h-8 rounded-lg paypay-gradient text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">P</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">PayPay 食費</div>
+            <div class="text-[10px] text-slate-500 truncate">スーパー・コンビニ</div>
+          </div>
+        </button>
+
+        <button onclick="openPresetModal('paypay', '外食・カフェ', 'ランチ・飲食')" class="flex items-center gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/80 text-left transition">
+          <span class="w-8 h-8 rounded-lg paypay-gradient text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">P</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">PayPay 外食</div>
+            <div class="text-[10px] text-slate-500 truncate">ランチ・カフェ</div>
+          </div>
+        </button>
+
+        <button onclick="openPresetModal('paypay', '日用品・ドラッグストア', '日用品')" class="flex items-center gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/80 text-left transition">
+          <span class="w-8 h-8 rounded-lg paypay-gradient text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">P</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">PayPay 日用品</div>
+            <div class="text-[10px] text-slate-500 truncate">ドラッグストア等</div>
+          </div>
+        </button>
+
+        <button onclick="openPresetModal('cokeon', '飲料・自販機', 'CokeON自販機')" class="flex items-center gap-2 p-2.5 rounded-xl border border-red-200 bg-red-50/50 hover:bg-red-100/60 text-left transition">
+          <span class="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center font-bold text-xs shrink-0">C</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">CokeON</div>
+            <div class="text-[10px] text-slate-500 truncate">自販機ドリンク</div>
+          </div>
+        </button>
+
+        <button onclick="openPresetModal('icoca', '交通費', '電車・バス移動')" class="flex items-center gap-2 p-2.5 rounded-xl border border-sky-200 bg-sky-50/60 hover:bg-sky-100/70 text-left transition">
+          <span class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-xs shrink-0">IC</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">ICOCA</div>
+            <div class="text-[10px] text-slate-500 truncate">交通費・駅ナカ</div>
+          </div>
+        </button>
+
+        <button onclick="openPresetModal('cash', '食費', '現金払い')" class="flex items-center gap-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/70 text-left transition">
+          <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">¥</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">現金払い</div>
+            <div class="text-[10px] text-slate-500 truncate">現金のみのお店</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 1: DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content space-y-6">
+
+      <!-- PayPay Overspending Alert & Insight Banner -->
+      <div id="paypayInsightCard" class="rounded-2xl p-4 sm:p-5 text-white paypay-gradient shadow-md relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="bg-white/20 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">PayPay 決済インサイト</span>
+              <span id="paypayAlertBadge" class="bg-amber-300 text-slate-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">警戒ラインチェック中</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold tracking-tight" id="paypayHeadline">今月のPayPay利用状況</h3>
+            <p class="text-xs sm:text-sm text-rose-100 max-w-2xl" id="paypaySubtext">
+              細かい支払いが積み重なりやすいPayPayの支出割合と利用回数をリアルタイム監視しています。
+            </p>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 bg-black/20 backdrop-blur-sm rounded-xl p-3 border border-white/15 shrink-0">
+            <div>
+              <div class="text-[11px] text-rose-100">PayPay関連合計</div>
+              <div class="text-base sm:text-xl font-bold tabular-nums" id="dashPaypayTotal">¥0</div>
+              <div class="text-[10px] text-rose-200" id="dashPaypayBreakdown">アプリ + カード</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-rose-100">全支出の割合</div>
+              <div class="text-base sm:text-xl font-bold tabular-nums" id="dashPaypayShare">0%</div>
+              <div class="text-[10px] text-rose-200">予算目安: 35%以内</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-rose-100">利用回数 / 平均</div>
+              <div class="text-base sm:text-xl font-bold tabular-nums" id="dashPaypayCount">0回</div>
+              <div class="text-[10px] text-rose-200" id="dashPaypayAvg">平均 ¥0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Monthly Spending -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow">
+          <div class="flex items-center justify-between text-slate-500 mb-1">
+            <span class="text-xs font-semibold">今月の総支出（変動＋固定）</span>
+            <i data-lucide="trending-down" class="w-4 h-4 text-rose-500"></i>
+          </div>
+          <div class="text-2xl font-bold text-slate-900 tabular-nums" id="kpiTotalExpense">¥0</div>
+          <div class="mt-2">
+            <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+              <span>月間予算消化率</span>
+              <span id="kpiBudgetPct" class="font-semibold text-slate-700">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
