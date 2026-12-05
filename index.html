@@ -21,7 +21,6 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -113,7 +112,7 @@
   <!-- Main Content Area -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-6">
 
-    <!-- Quick Action Bar (Always accessible for instant PayPay / CokeON / ICOCA logging) -->
+    <!-- Quick Action Bar -->
     <section class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 card-shadow">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2">
@@ -122,7 +121,10 @@
           </span>
           <h2 class="text-xs sm:text-sm font-bold text-slate-800">よく使う支払い（1タップ入力プリセット）</h2>
         </div>
-        <span class="text-[11px] text-slate-500">タップすると支払い方法が自動選択されます</span>
+        <button onclick="openCsvImportModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span>PayPay・クレカCSV一括取り込み</span>
+        </button>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         <button onclick="openPresetModal('paypay', '食費', 'スーパー・コンビニ')" class="flex items-center gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/80 text-left transition group">
@@ -213,7 +215,6 @@
 
       <!-- KPI Summary Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Total Monthly Spending -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow">
           <div class="flex items-center justify-between text-slate-500 mb-1">
             <span class="text-xs font-semibold">今月の総支出（変動＋固定）</span>
@@ -231,7 +232,6 @@
           </div>
         </div>
 
-        <!-- Variable Spending (Daily Shopping) -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow">
           <div class="flex items-center justify-between text-slate-500 mb-1">
             <span class="text-xs font-semibold">変動費（日々の買い物・飲食）</span>
@@ -241,7 +241,6 @@
           <p class="text-[11px] text-slate-500 mt-2" id="kpiVariableSub">PayPay・現金・ICOCA・CokeON等</p>
         </div>
 
-        <!-- Upcoming Bank Debits -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow">
           <div class="flex items-center justify-between text-slate-500 mb-1">
             <span class="text-xs font-semibold">固定費・カード引落予定</span>
@@ -251,7 +250,6 @@
           <p class="text-[11px] text-slate-500 mt-2" id="kpiDebitAlert">りそな・楽天等の引落予定合計</p>
         </div>
 
-        <!-- Total Liquid Assets -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow">
           <div class="flex items-center justify-between text-slate-500 mb-1">
             <span class="text-xs font-semibold">総資産残高（銀行7行＋電子マネー）</span>
@@ -264,7 +262,6 @@
 
       <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Payment Method Breakdown -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -278,7 +275,6 @@
           <div id="paymentMethodLegend" class="mt-3 space-y-1.5 text-xs border-t border-slate-100 pt-3"></div>
         </div>
 
-        <!-- Category Breakdown -->
         <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -294,7 +290,6 @@
 
       <!-- Bank Debit Readiness & Recent Transactions Split -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Bank Account Watchlist (Resona, Rakuten, SMBC, MUFG, etc.) -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -306,7 +301,6 @@
           <div id="dashboardBankCheckList" class="space-y-3"></div>
         </div>
 
-        <!-- Recent Transactions -->
         <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -326,11 +320,16 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">明細・PayPay利用履歴</h2>
-            <p class="text-xs text-slate-500">支払い方法やカテゴリで絞り込んで無駄遣いを特定できます</p>
+            <p class="text-xs text-slate-500">支払い方法やカテゴリで絞り込み、またはPayPay・クレカのCSVを一括取り込みできます</p>
           </div>
-          <button onclick="openQuickAddModal()" class="inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>新規明細を追加
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openCsvImportModal()" class="inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV一括取り込み
+            </button>
+            <button onclick="openQuickAddModal()" class="inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>新規明細を追加
+            </button>
+          </div>
         </div>
 
         <!-- Filters -->
@@ -401,7 +400,6 @@
 
     <!-- TAB 3: ACCOUNTS, CARDS & E-MONEY -->
     <div id="tab-accounts" class="tab-content hidden space-y-6">
-      <!-- Banks Section -->
       <section class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
@@ -418,7 +416,6 @@
         <div id="banksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- Credit Cards Section -->
       <section class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
@@ -435,7 +432,6 @@
         <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- E-Money & Cash Section -->
       <section class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
@@ -462,10 +458,8 @@
           </button>
         </div>
 
-        <!-- Bank-by-Bank Debit Summary -->
         <div id="debitBankSummaryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
 
-        <!-- Fixed Items Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -488,7 +482,6 @@
     <!-- TAB 5: SETTINGS & DATA MANAGEMENT -->
     <div id="tab-settings" class="tab-content hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Budget & Alert Thresholds -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-4">
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="bell-ring" class="w-5 h-5 text-rose-600"></i>月間予算・PayPay使いすぎ警戒ライン設定
@@ -507,10 +500,9 @@
           </button>
         </div>
 
-        <!-- Cloud Sync & Backup / Restore -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-4">
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="cloud" class="w-5 h-5 text-indigo-600"></i>クラウド同期・データバックアップ
+            <i data-lucide="cloud" class="w-5 h-5 text-indigo-600"></i>クラウド同期・CSV一括インポート・バックアップ
           </h3>
           <div class="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl flex items-center justify-between gap-2">
             <div>
@@ -521,6 +513,10 @@
               同期設定
             </button>
           </div>
+
+          <button onclick="openCsvImportModal()" class="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2.5 px-3 rounded-xl transition shadow-xs">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>PayPay・クレカ・銀行CSV明細を一括取り込み
+          </button>
 
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="exportDataJson()" class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl transition">
@@ -563,6 +559,93 @@
       <i data-lucide="calendar-clock" class="w-5 h-5"></i>引落予定
     </button>
   </nav>
+
+  <!-- MODAL: CSV Bulk Import (PayPay / Credit Cards / Banks) -->
+  <div id="csvImportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600"></i>PayPay・クレジットカードCSV 一括取り込み
+          </h3>
+          <p class="text-[11px] text-slate-500">店舗名からカテゴリ自動判定＆重複チェックを行い、まとめて明細に登録します</p>
+        </div>
+        <button onclick="closeModal('csvImportModal')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-4 flex-1">
+        <!-- Step 1: Select Source & File -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. 取り込み元の支払い方法を選択</label>
+            <select id="csvSourceMethod" onchange="reparseCurrentCsv()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800">
+              <option value="paypay">PayPay（アプリ取引履歴CSV）</option>
+              <option value="paypay_card">PayPayカード（利用明細CSV）</option>
+              <option value="rakuten_card">楽天カード（利用明細CSV）</option>
+              <option value="smbc_card">三井住友カード（Amazon等・明細CSV）</option>
+              <option value="kabuand_card">カブアンドカード（JCB明細CSV）</option>
+              <option value="nicos_card">NICOSカード（明細CSV）</option>
+              <option value="icoca">ICOCA（利用履歴CSV）</option>
+              <option value="resona">りそな銀行（入出金明細CSV）</option>
+              <option value="rakuten_bank">楽天銀行（入出金明細CSV）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. CSVファイルを選択（UTF-8 / Shift-JIS自動判別）</label>
+            <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCsvFileSelect(event)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+          </div>
+        </div>
+
+        <!-- Helper Tip -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 text-[11px] text-amber-900 space-y-1">
+          <div class="font-bold flex items-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-amber-600"></i>PayPayアプリのCSVダウンロード手順
+          </div>
+          <p>PayPayアプリ「取引履歴」→ 右上「取引履歴のダウンロード」から保存したCSVをそのまま選択してください。<strong>「チャージ」や「残高付与」の行は自動除外</strong>され、「支払い」のみ抽出されます。</p>
+        </div>
+
+        <!-- Preview Table Area -->
+        <div id="csvPreviewSection" class="hidden space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/80 border border-indigo-100 rounded-xl px-3.5 py-2 text-xs">
+            <div class="flex items-center gap-3">
+              <span>抽出件数: <strong id="csvNewCount" class="text-indigo-700">0件</strong></span>
+              <span class="text-slate-500">重複スキップ: <strong id="csvDupCount">0件</strong></span>
+            </div>
+            <div>
+              取り込み合計: <strong id="csvTotalAmount" class="text-sm font-bold text-rose-600 tabular-nums">¥0</strong>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-64">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 sticky top-0 text-[11px] font-semibold text-slate-600">
+                <tr>
+                  <th class="py-2 px-2.5 w-8 text-center">
+                    <input type="checkbox" id="csvSelectAll" checked onchange="toggleAllCsvRows(this.checked)" />
+                  </th>
+                  <th class="py-2 px-2">日付</th>
+                  <th class="py-2 px-2">店舗・内容</th>
+                  <th class="py-2 px-2">自動判定カテゴリ（変更可）</th>
+                  <th class="py-2 px-2 text-right">金額</th>
+                  <th class="py-2 px-2 text-center">状態</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 pt-3 flex items-center justify-end gap-2.5 shrink-0">
+        <button type="button" onclick="closeModal('csvImportModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">閉じる</button>
+        <button type="button" id="confirmCsvImportBtn" disabled onclick="executeCsvImport()" class="px-5 py-2 rounded-xl bg-indigo-600 disabled:bg-slate-300 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white shadow transition">
+          チェックした明細を一括登録する
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: Add Transaction -->
   <div id="quickAddModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -765,7 +848,6 @@
           同じアカウント（または同期ID）をPCとスマホの両方で設定すると、どちらから記録したPayPay決済や口座残高もリアルタイムで自動同期されます。
         </p>
 
-        <!-- Sync Room / Cloud ID Mode (Works out-of-the-box without complex Firebase console setup, or connects to Firebase if configured) -->
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
           <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>専用クラウド同期キー（ID）で連携
@@ -816,7 +898,7 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (Loaded dynamically if user sets custom config, plus lightweight cloud relay fallback) -->
+  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -885,7 +967,6 @@
       ];
     }
 
-    // State Management
     let state = loadState();
     let currentYear = 2026;
     let currentMonth = 12;
@@ -916,7 +997,7 @@
     }
 
     // ==========================================
-    // 2. CLOUD SYNC ENGINE (Firebase & Key-Sync)
+    // 2. CLOUD SYNC ENGINE
     // ==========================================
     let syncMeta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{"mode":"none","syncKey":"","firebaseConfig":null}');
     let firestoreDb = null;
@@ -983,7 +1064,6 @@
       }
     }
 
-    // Lightweight JSONBlob / KV Cloud Relay for zero-setup cross-device sync
     async function startRelaySync(syncKey) {
       updateSyncBadge('connected', `同期中: ${syncKey}`);
       await pullStateFromRelay(syncKey);
@@ -1005,9 +1085,7 @@
         } else if (res.status === 404) {
           await pushStateToCloud();
         }
-      } catch (e) {
-        // Silent network fallback
-      }
+      } catch (e) {}
     }
 
     async function pushStateToCloud() {
@@ -1100,7 +1178,303 @@
     }
 
     // ==========================================
-    // 3. HELPERS & LABELS
+    // 3. CSV BULK IMPORTER (PayPay / Cards / Banks)
+    // ==========================================
+    let currentCsvRawBuffer = null;
+    let parsedCsvRows = [];
+
+    const ALL_CATEGORIES = [
+      '食費',
+      '外食・カフェ',
+      '日用品・ドラッグストア',
+      '飲料・自販機',
+      '交通費',
+      'Amazon・ネット通販',
+      '趣味・交際費',
+      '水道光熱・通信費',
+      'その他'
+    ];
+
+    function openCsvImportModal() {
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('csvPreviewSection').classList.add('hidden');
+      document.getElementById('confirmCsvImportBtn').disabled = true;
+      currentCsvRawBuffer = null;
+      parsedCsvRows = [];
+      document.getElementById('csvImportModal').classList.remove('hidden');
+      document.getElementById('csvImportModal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function handleCsvFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentCsvRawBuffer = e.target.result;
+        reparseCurrentCsv();
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function decodeCsvBuffer(buffer) {
+      // Try UTF-8 first; if replacement character U+FFFD appears, fallback to Shift-JIS (cp932)
+      const utf8Text = new TextDecoder('utf-8').decode(buffer);
+      if (utf8Text.includes('\uFFFD')) {
+        try {
+          return new TextDecoder('shift-jis').decode(buffer);
+        } catch (e) {
+          return utf8Text;
+        }
+      }
+      return utf8Text;
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeDateString(rawDate) {
+      if (!rawDate) return null;
+      // Matches YYYY/MM/DD, YYYY-MM-DD, YYYY年MM月DD日 with optional time
+      const m = rawDate.match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})/);
+      if (m) {
+        return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+      }
+      return null;
+    }
+
+    function autoCategorizeMerchant(merchant, defaultMethod) {
+      const text = (merchant || '').toLowerCase();
+      if (defaultMethod === 'icoca' || /jr|地下鉄|メトロ|阪急|阪神|京阪|南海|近鉄|バス|taxi|タクシー|etc|高速/.test(text)) {
+        return '交通費';
+      }
+      if (defaultMethod === 'cokeon' || /coke|コカ|自販機|飲料/.test(text)) {
+        return '飲料・自販機';
+      }
+      if (/amazon|アマゾン|楽天|yahoo!ショッピング|zozo|メルカリ|qoo10/.test(text)) {
+        return 'Amazon・ネット通販';
+      }
+      if (/マツモトキヨシ|マツキヨ|ウエルシア|スギ薬局|ココカラ|サンドラッグ|ダイソー|セリア|キャンドゥ|ニトリ|無印|ドラッグ/.test(text)) {
+        return '日用品・ドラッグストア';
+      }
+      if (/セブン|ローソン|ファミリーマート|ファミマ|ミニストップ|ライフ|イオン|マックスバリュ|業務スーパー|阪急オアシス|コープ|スーパー|成城石井|パン/.test(text)) {
+        return '食費';
+      }
+      if (/スタバ|スターバックス|ドトール|タリーズ|コメダ|マクドナルド|マック|すき家|吉野家|松屋|サイゼ|ガスト|スシロー|くら寿司|ラーメン|カフェ|食堂|居酒屋|焼肉|焼鳥/.test(text)) {
+        return '外食・カフェ';
+      }
+      if (/電気|ガス|水道|ntt|ドコモ|ソフトバンク|au|楽天モバイル|nhk|インターネット/.test(text)) {
+        return '水道光熱・通信費';
+      }
+      return 'その他';
+    }
+
+    function reparseCurrentCsv() {
+      if (!currentCsvRawBuffer) return;
+      const text = decodeCsvBuffer(currentCsvRawBuffer);
+      const sourceMethod = document.getElementById('csvSourceMethod').value;
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length === 0) return;
+
+      const parsed = [];
+      let headerMap = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        if (cols.length < 2) continue;
+
+        // Detect header row for PayPay or general CSV
+        if (!headerMap && cols.some(c => /取引日|利用日|日付|取引内容|利用店名|取引先|出金金額|利用金額/.test(c))) {
+          headerMap = {
+            dateIdx: cols.findIndex(c => /取引日|利用日|日付|年月日/.test(c)),
+            typeIdx: cols.findIndex(c => /取引内容|種別|区分/.test(c)),
+            outAmountIdx: cols.findIndex(c => /出金金額|利用金額|支払金額|お支払金額|金額/.test(c)),
+            merchantIdx: cols.findIndex(c => /取引先|利用店名|店名|摘要|内容/.test(c))
+          };
+          continue;
+        }
+
+        let dateStr = null;
+        let amount = 0;
+        let merchant = '';
+
+        if (headerMap && headerMap.dateIdx !== -1) {
+          // PayPay specific filter: only import "支払い" rows (skip チャージ / 残高付与 / ポイント)
+          if (headerMap.typeIdx !== -1) {
+            const txType = cols[headerMap.typeIdx] || '';
+            if (txType && !/支払|利用|出金/.test(txType)) {
+              continue;
+            }
+          }
+          dateStr = normalizeDateString(cols[headerMap.dateIdx]);
+          if (headerMap.outAmountIdx !== -1) {
+            const rawAmt = (cols[headerMap.outAmountIdx] || '').replace(/[,¥円\s\-"]/g, '');
+            amount = Math.abs(parseInt(rawAmt, 10)) || 0;
+          }
+          if (headerMap.merchantIdx !== -1) {
+            merchant = cols[headerMap.merchantIdx] || '';
+          }
+        } else {
+          // Generic fallback: find first date column, first numeric column > 0, and text column
+          for (const c of cols) {
+            if (!dateStr) {
+              const d = normalizeDateString(c);
+              if (d) {
+                dateStr = d;
+                continue;
+              }
+            }
+            const numClean = c.replace(/[,¥円\s"]/g, '');
+            if (/^-?\d+$/.test(numClean) && Math.abs(parseInt(numClean, 10)) > 0 && amount === 0) {
+              amount = Math.abs(parseInt(numClean, 10));
+            } else if (c.length > 1 && !normalizeDateString(c) && !/^\d+$/.test(numClean)) {
+              if (!merchant) merchant = c;
+            }
+          }
+        }
+
+        if (!dateStr || !amount || amount <= 0) continue;
+
+        // Check duplicate against existing transactions
+        const isDuplicate = state.transactions.some(existing =>
+          existing.date === dateStr &&
+          Number(existing.amount) === amount &&
+          existing.method === sourceMethod &&
+          (existing.note || '').trim() === (merchant || '').trim()
+        );
+
+        parsed.push({
+          checked: !isDuplicate,
+          isDuplicate,
+          date: dateStr,
+          method: sourceMethod,
+          note: merchant || 'CSV取り込み明細',
+          category: autoCategorizeMerchant(merchant, sourceMethod),
+          amount
+        });
+      }
+
+      parsedCsvRows = parsed;
+      renderCsvPreview();
+    }
+
+    function renderCsvPreview() {
+      const section = document.getElementById('csvPreviewSection');
+      const tbody = document.getElementById('csvPreviewBody');
+      section.classList.remove('hidden');
+
+      if (parsedCsvRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-500">取り込み可能な支払い明細が見つかりませんでした。CSV形式をご確認ください。</td></tr>`;
+        document.getElementById('confirmCsvImportBtn').disabled = true;
+        return;
+      }
+
+      tbody.innerHTML = parsedCsvRows.map((row, idx) => {
+        const catOptions = ALL_CATEGORIES.map(c =>
+          `<option value="${c}" ${row.category === c ? 'selected' : ''}>${c}</option>`
+        ).join('');
+
+        return `
+          <tr class="${row.isDuplicate ? 'bg-slate-50 text-slate-400' : 'hover:bg-slate-50'}">
+            <td class="py-2 px-2.5 text-center">
+              <input type="checkbox" ${row.checked ? 'checked' : ''} onchange="toggleCsvRow(${idx}, this.checked)" />
+            </td>
+            <td class="py-2 px-2 tabular-nums whitespace-nowrap">${row.date}</td>
+            <td class="py-2 px-2 font-medium max-w-[180px] truncate" title="${row.note}">${row.note}</td>
+            <td class="py-2 px-2">
+              <select onchange="changeCsvRowCategory(${idx}, this.value)" class="border border-slate-200 rounded-md px-1.5 py-1 text-[11px] bg-white text-slate-700">
+                ${catOptions}
+              </select>
+            </td>
+            <td class="py-2 px-2 text-right font-bold tabular-nums whitespace-nowrap">${formatYen(row.amount)}</td>
+            <td class="py-2 px-2 text-center whitespace-nowrap">
+              ${row.isDuplicate
+                ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">重複スキップ</span>'
+                : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">新規</span>'
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateCsvSummaryCounts();
+    }
+
+    function toggleCsvRow(idx, checked) {
+      parsedCsvRows[idx].checked = checked;
+      updateCsvSummaryCounts();
+    }
+
+    function toggleAllCsvRows(checked) {
+      parsedCsvRows.forEach(r => { r.checked = checked; });
+      renderCsvPreview();
+    }
+
+    function changeCsvRowCategory(idx, newCat) {
+      parsedCsvRows[idx].category = newCat;
+    }
+
+    function updateCsvSummaryCounts() {
+      const selected = parsedCsvRows.filter(r => r.checked);
+      const dups = parsedCsvRows.filter(r => r.isDuplicate).length;
+      const sum = selected.reduce((s, r) => s + r.amount, 0);
+
+      document.getElementById('csvNewCount').textContent = `${selected.length}件`;
+      document.getElementById('csvDupCount').textContent = `${dups}件`;
+      document.getElementById('csvTotalAmount').textContent = formatYen(sum);
+      document.getElementById('confirmCsvImportBtn').disabled = selected.length === 0;
+    }
+
+    function executeCsvImport() {
+      const selected = parsedCsvRows.filter(r => r.checked);
+      if (selected.length === 0) return;
+
+      selected.forEach((row, i) => {
+        state.transactions.unshift({
+          id: `tx_csv_${Date.now()}_${i}`,
+          date: row.date,
+          method: row.method,
+          category: row.category,
+          note: row.note,
+          amount: row.amount
+        });
+      });
+
+      // Jump calendar view to the month of the latest imported row
+      if (selected[0] && selected[0].date) {
+        const parts = selected[0].date.split('-');
+        currentYear = parseInt(parts[0], 10);
+        currentMonth = parseInt(parts[1], 10);
+      }
+
+      saveState();
+      closeModal('csvImportModal');
+      alert(`${selected.length}件の明細を一括登録しました！`);
+    }
+
+    // ==========================================
+    // 4. HELPERS & RENDERING
     // ==========================================
     const METHOD_META = {
       paypay: { label: 'PayPay', badgeClass: 'bg-rose-600 text-white', isPayPay: true },
@@ -1139,9 +1513,6 @@
       return b ? b.name : bankId;
     }
 
-    // ==========================================
-    // 4. RENDERING FUNCTIONS
-    // ==========================================
     function renderAll() {
       document.getElementById('currentMonthLabel').textContent = `${currentYear}年${currentMonth}月`;
       renderDashboard();
@@ -1158,7 +1529,6 @@
       const fixedTotal = state.fixedItems.reduce((sum, f) => sum + Number(f.amount), 0);
       const totalExpense = variableTotal + fixedTotal;
 
-      // PayPay specific metrics
       const paypayAppTxs = txs.filter(t => t.method === 'paypay');
       const paypayCardTxs = txs.filter(t => t.method === 'paypay_card');
       const paypayAppSum = paypayAppTxs.reduce((s, t) => s + Number(t.amount), 0);
@@ -1191,7 +1561,6 @@
         subtext.textContent = `上限目安（${formatYen(limit)}）に対して順調にコントロールできています。`;
       }
 
-      // KPI Cards
       document.getElementById('kpiTotalExpense').textContent = formatYen(totalExpense);
       const budget = state.settings.monthlyBudget || 280000;
       const budgetPct = Math.min(100, Math.round((totalExpense / budget) * 100));
@@ -1210,7 +1579,6 @@
       document.getElementById('kpiTotalAssets').textContent = formatYen(bankTotal + emoneyTotal);
       document.getElementById('kpiSavingsSub').textContent = `うち貯蓄用（ゆうちょ・福岡）: ${formatYen(savingsTotal)}`;
 
-      // Bank Debit Watchlist
       const bankCheckContainer = document.getElementById('dashboardBankCheckList');
       const watchBanks = ['resona', 'rakuten_bank', 'smbc_bank', 'mufg_bank', 'paypay_bank'];
       bankCheckContainer.innerHTML = watchBanks.map(bId => {
@@ -1220,7 +1588,6 @@
           .filter(f => f.bank === bId && !f.paid)
           .reduce((s, f) => s + Number(f.amount), 0);
 
-        // Also sum card spending linked to this bank
         const linkedCards = state.cards.filter(c => c.debitBank === bId).map(c => c.id);
         const cardSpend = txs.filter(t => linkedCards.includes(t.method)).reduce((s, t) => s + Number(t.amount), 0);
         const totalPlannedDebit = unpaidFixed + cardSpend;
@@ -1243,10 +1610,9 @@
         `;
       }).join('');
 
-      // Recent Transactions
       const recentList = document.getElementById('dashboardRecentList');
       if (txs.length === 0) {
-        recentList.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">今月の明細はまだありません。「支出を記録」から追加してください。</div>`;
+        recentList.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">今月の明細はまだありません。「支出を記録」または「CSV一括取り込み」から追加してください。</div>`;
       } else {
         recentList.innerHTML = txs.slice(0, 6).map(t => {
           const meta = METHOD_META[t.method] || { label: t.method, badgeClass: 'bg-slate-100 text-slate-700' };
@@ -1270,7 +1636,6 @@
     }
 
     function renderCharts(txs) {
-      // Group by Payment Method
       const methodTotals = {};
       txs.forEach(t => {
         const label = (METHOD_META[t.method] || { label: t.method }).label;
@@ -1297,9 +1662,7 @@
           responsive: true,
           maintainAspectRatio: false,
           cutout: '66%',
-          plugins: {
-            legend: { display: false }
-          }
+          plugins: { legend: { display: false } }
         }
       });
 
@@ -1318,7 +1681,6 @@
         `).join('');
       }
 
-      // Group by Category
       const catTotals = {};
       txs.forEach(t => {
         catTotals[t.category] = (catTotals[t.category] || 0) + Number(t.amount);
@@ -1343,18 +1705,10 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false }
-          },
+          plugins: { legend: { display: false } },
           scales: {
-            x: {
-              grid: { color: '#f1f5f9' },
-              ticks: { font: { size: 11 } }
-            },
-            y: {
-              grid: { display: false },
-              ticks: { font: { size: 11 } }
-            }
+            x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 11 } } }
           }
         }
       });
@@ -1417,7 +1771,6 @@
     }
 
     function renderAccountsTab() {
-      // Banks
       const bankTotal = state.banks.reduce((s, b) => s + Number(b.balance), 0);
       document.getElementById('accountsBankTotal').textContent = formatYen(bankTotal);
 
@@ -1440,7 +1793,6 @@
         `;
       }).join('');
 
-      // Credit Cards
       const txs = getMonthTransactions();
       let cardMonthTotal = 0;
 
@@ -1469,7 +1821,6 @@
       }).join('');
       document.getElementById('accountsCardTotal').textContent = formatYen(cardMonthTotal);
 
-      // E-Money & Cash
       document.getElementById('emoneyGrid').innerHTML = state.emoney.map(em => {
         const spent = txs.filter(t => t.method === em.id).reduce((s, t) => s + Number(t.amount), 0);
         return `
