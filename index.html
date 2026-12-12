@@ -18,7 +18,6 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     .card-shadow { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04); }
     .paypay-gradient { background: linear-gradient(135deg, #ff0033 0%, #e11d48 100%); }
     .sortable-th { cursor: pointer; user-select: none; transition: background-color 0.15s ease, color 0.15s ease; }
@@ -29,7 +28,7 @@
 
   <!-- Top Header -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-15 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center shadow-inner"><i data-lucide="wallet" class="w-5 h-5 text-white"></i></div>
         <div>
@@ -43,7 +42,7 @@
           <button id="nextMonthBtn" class="p-1.5 hover:bg-slate-700 rounded-md text-slate-300 transition" title="翌月"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
         </div>
         <button onclick="openAuthModal()" id="syncStatusBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-2.5 py-2 rounded-lg transition">
-          <span id="syncIndicatorDot" class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="syncStatusText" class="hidden sm:inline">同期設定</span><i data-lucide="cloud" class="w-4 h-4 sm:hidden text-slate-300"></i>
+          <span id="syncIndicatorDot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="syncStatusText" class="hidden sm:inline">同期設定</span><i data-lucide="cloud" class="w-4 h-4 sm:hidden text-slate-300"></i>
         </button>
         <button onclick="openQuickAddModal()" class="hidden md:flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow transition">
           <i data-lucide="plus" class="w-4 h-4"></i><span>支出を記録</span>
@@ -66,12 +65,12 @@
 
     <!-- TAB 1: DASHBOARD -->
     <div id="tab-dashboard" class="tab-content space-y-6">
-      <div id="paypayInsightCard" class="rounded-2xl p-4 sm:p-5 text-white paypay-gradient shadow-md relative overflow-hidden">
+      <div id="paypayInsightCard" onclick="openPayPayFilter()" class="cursor-pointer rounded-2xl p-4 sm:p-5 text-white paypay-gradient shadow-md relative overflow-hidden hover:opacity-95 transition">
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex items-center gap-2"><span class="bg-white/20 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase">PayPay 決済インサイト</span><span id="paypayAlertBadge" class="bg-amber-300 text-slate-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">チェック中</span></div>
             <h3 class="text-lg sm:text-xl font-bold" id="paypayHeadline">今月のPayPay利用状況</h3>
-            <p class="text-xs sm:text-sm text-rose-100" id="paypaySubtext">細かい支払いが積み重なりやすいPayPayの支出割合と利用回数をリアルタイム監視します。</p>
+            <p class="text-xs sm:text-sm text-rose-100" id="paypaySubtext">タップするとPayPay関連の明細一覧を表示します。</p>
           </div>
           <div class="grid grid-cols-3 gap-2.5 sm:gap-4 bg-black/20 backdrop-blur-sm rounded-xl p-3 border border-white/15 shrink-0">
             <div><div class="text-[11px] text-rose-100">PayPay関連合計</div><div class="text-base sm:text-xl font-bold tabular-nums" id="dashPaypayTotal">¥0</div><div class="text-[10px] text-rose-200" id="dashPaypayBreakdown">アプリ + カード</div></div>
@@ -90,23 +89,23 @@
         <div onclick="switchTab('transactions')" class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow cursor-pointer hover:border-indigo-300 transition">
           <div class="flex justify-between text-slate-500 mb-1"><span class="text-xs font-semibold">変動費（日々の買い物・飲食）</span><i data-lucide="shopping-bag" class="w-4 h-4 text-amber-500"></i></div>
           <div class="text-2xl font-bold text-slate-900 tabular-nums" id="kpiVariableExpense">¥0</div>
-          <p class="text-[11px] text-slate-500 mt-2" id="kpiVariableSub">タップして明細へ</p>
+          <p class="text-[11px] text-slate-500 mt-2">タップして明細一覧へ</p>
         </div>
         <div onclick="switchTab('schedule')" class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow cursor-pointer hover:border-indigo-300 transition">
           <div class="flex justify-between text-slate-500 mb-1"><span class="text-xs font-semibold">固定費・カード引落予定</span><i data-lucide="calendar-check" class="w-4 h-4 text-indigo-500"></i></div>
           <div class="text-2xl font-bold text-slate-900 tabular-nums" id="kpiFixedDebit">¥0</div>
-          <p class="text-[11px] text-slate-500 mt-2" id="kpiDebitAlert">タップして引落予定へ</p>
+          <p class="text-[11px] text-slate-500 mt-2">タップして引落予定へ</p>
         </div>
         <div onclick="switchTab('accounts')" class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow cursor-pointer hover:border-indigo-300 transition">
           <div class="flex justify-between text-slate-500 mb-1"><span class="text-xs font-semibold">総資産残高（全口座・マネー）</span><i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-600"></i></div>
           <div class="text-2xl font-bold text-emerald-700 tabular-nums" id="kpiTotalAssets">¥0</div>
-          <p class="text-[11px] text-slate-500 mt-2" id="kpiSavingsSub">タップして口座一覧へ</p>
+          <p class="text-[11px] text-slate-500 mt-2" id="kpiSavingsSub">うち貯蓄用口座: ¥0</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col">
-          <div class="flex justify-between mb-3"><h3 class="text-sm font-bold text-slate-800">手段別の支出割合</h3></div>
+          <div class="flex justify-between mb-3"><h3 class="text-sm font-bold text-slate-800">支払い手段別の支出割合</h3></div>
           <div class="relative h-56 flex items-center justify-center"><canvas id="paymentMethodChart"></canvas></div>
           <div id="paymentMethodLegend" class="mt-3 space-y-1.5 text-xs border-t border-slate-100 pt-3"></div>
         </div>
@@ -118,16 +117,16 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
-          <div class="flex justify-between mb-3 cursor-pointer group" onclick="switchTab('accounts')">
+          <div class="flex justify-between items-center mb-3 cursor-pointer group" onclick="switchTab('accounts')">
             <div><h3 class="text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition">引き落とし口座の残高チェック</h3><p class="text-[11px] text-slate-500">タイトルタップで一覧 / 各行タップで直接編集</p></div>
-            <button class="text-xs font-semibold text-rose-600">一覧へ→</button>
+            <span class="text-xs font-semibold text-rose-600">一覧へ→</span>
           </div>
           <div id="dashboardBankCheckList" class="space-y-3"></div>
         </div>
         <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
-          <div class="flex justify-between mb-3 cursor-pointer group" onclick="switchTab('transactions')">
-            <div><h3 class="text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition">最近の支出履歴</h3><p class="text-[11px] text-slate-500">各行タップで明細編集できます</p></div>
-            <button class="text-xs font-semibold text-rose-600">すべて見る→</button>
+          <div class="flex justify-between items-center mb-3 cursor-pointer group" onclick="switchTab('transactions')">
+            <div><h3 class="text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition">最近の支出履歴</h3><p class="text-[11px] text-slate-500">タイトルタップで全件表示 / 各行タップで編集</p></div>
+            <span class="text-xs font-semibold text-rose-600">すべて見る→</span>
           </div>
           <div id="dashboardRecentList" class="divide-y divide-slate-100"></div>
         </div>
@@ -138,10 +137,10 @@
     <div id="tab-transactions" class="tab-content hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 card-shadow">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div><h2 class="text-base font-bold text-slate-900">明細・PayPay利用履歴</h2><p class="text-[11px] text-slate-500">見出しタップで並べ替え、明細タップで編集できます。</p></div>
+          <div><h2 class="text-base font-bold text-slate-900">明細・PayPay利用履歴</h2><p class="text-[11px] text-slate-500">見出しタップで昇順・降順切替、明細行タップで編集できます。</p></div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openCsvImportModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV一括取込</button>
-            <button onclick="openQuickAddModal()" class="inline-flex items-center gap-1.5 bg-rose-600 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl"><i data-lucide="plus" class="w-4 h-4"></i>新規追加</button>
+            <button onclick="openCsvImportModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV一括取込</button>
+            <button onclick="openQuickAddModal()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition"><i data-lucide="plus" class="w-4 h-4"></i>新規追加</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200/60">
@@ -187,7 +186,7 @@
     <!-- TAB 4: SCHEDULE -->
     <div id="tab-schedule" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
-        <div class="flex justify-between gap-3 mb-4"><h2 class="text-base font-bold text-slate-900">固定費・引き落とし予定</h2><button onclick="openAddFixedModal()" class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs px-3.5 py-2 rounded-xl transition"><i data-lucide="plus" class="w-4 h-4"></i>追加</button></div>
+        <div class="flex justify-between items-center gap-3 mb-4"><h2 class="text-base font-bold text-slate-900">固定費・引き落とし予定</h2><button onclick="openAddFixedModal()" class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs px-3.5 py-2 rounded-xl transition"><i data-lucide="plus" class="w-4 h-4"></i>追加</button></div>
         <div id="debitBankSummaryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -207,26 +206,28 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-4">
           <h3 class="text-base font-bold text-slate-900">予算・アラート設定</h3>
-          <div><label class="block text-xs font-semibold mb-1">今月の総予算（円）</label><input type="number" id="settingMonthlyBudget" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold mb-1">PayPay上限（円）</label><input type="number" id="settingPaypayLimit" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-          <button onclick="saveBudgetSettings()" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl">保存する</button>
+          <div><label class="block text-xs font-semibold mb-1">今月の総予算（円）</label><input type="number" id="settingMonthlyBudget" class="w-full border rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+          <div><label class="block text-xs font-semibold mb-1">PayPay上限アラート目安（円）</label><input type="number" id="settingPaypayLimit" class="w-full border rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+          <button onclick="saveBudgetSettings()" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2.5 rounded-xl transition">保存する</button>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-4">
-          <h3 class="text-base font-bold text-slate-900">データ管理</h3>
-          <button onclick="openCsvImportModal()" class="w-full flex justify-center gap-2 bg-indigo-600 text-white text-xs font-semibold py-2.5 rounded-xl"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV明細一括取り込み</button>
+          <h3 class="text-base font-bold text-slate-900">データ管理・クラウド同期</h3>
+          <button onclick="openAuthModal()" class="w-full flex justify-center items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border text-xs font-semibold py-2.5 rounded-xl transition"><i data-lucide="cloud" class="w-4 h-4 text-indigo-600"></i>同期キー設定・手動同期</button>
+          <button onclick="openCsvImportModal()" class="w-full flex justify-center items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2.5 rounded-xl transition"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>CSV明細一括取り込み</button>
           <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="exportDataJson()" class="bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl">バックアップ</button>
-            <label class="bg-slate-100 text-slate-800 text-xs font-semibold py-2.5 text-center rounded-xl cursor-pointer border">復元<input type="file" accept=".json" onchange="importDataJson(event)" class="hidden" /></label>
+            <button onclick="exportDataJson()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">JSONバックアップ</button>
+            <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 text-center rounded-xl cursor-pointer border transition">JSON復元<input type="file" accept=".json" onchange="importDataJson(event)" class="hidden" /></label>
           </div>
           <div class="pt-3 border-t border-slate-100 flex gap-2">
-            <button onclick="clearSampleTransactions()" class="flex-1 bg-amber-50 text-amber-800 border-amber-200 border text-xs font-semibold py-2 rounded-xl">明細全リセット</button>
-            <button onclick="resetAllToDefault()" class="flex-1 bg-rose-50 text-rose-700 border-rose-200 border text-xs font-semibold py-2 rounded-xl">完全初期化</button>
+            <button onclick="clearSampleTransactions()" class="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200 border text-xs font-semibold py-2 rounded-xl transition">明細全リセット</button>
+            <button onclick="resetAllToDefault()" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 border text-xs font-semibold py-2 rounded-xl transition">完全初期化</button>
           </div>
         </div>
       </div>
     </div>
   </main>
 
+  <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around py-1.5 px-1 shadow-lg">
     <button data-tab="dashboard" class="mobile-nav-tab active flex flex-col items-center gap-0.5 text-[10px] font-semibold text-rose-600 py-1 px-2"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>ホーム</button>
     <button data-tab="transactions" class="mobile-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-500 py-1 px-2"><i data-lucide="receipt" class="w-5 h-5"></i>明細</button>
@@ -235,7 +236,7 @@
     <button data-tab="schedule" class="mobile-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-500 py-1 px-2"><i data-lucide="calendar-clock" class="w-5 h-5"></i>予定</button>
   </nav>
 
-<!-- MODAL: Add/Edit Transaction -->
+  <!-- MODALS -->
   <div id="txModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border space-y-4">
       <div class="flex justify-between border-b pb-3"><h3 id="txModalTitle" class="font-bold">明細の記録・編集</h3><button onclick="closeModal('txModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -243,7 +244,7 @@
         <input type="hidden" id="txId" />
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-semibold mb-1">日付</label><input type="date" id="txDate" required class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold mb-1">金額（円）</label><input type="number" id="txAmount" required min="1" class="w-full border rounded-xl px-3 py-2 text-base font-bold focus:ring-2 focus:ring-indigo-500" /></div>
+          <div><label class="block text-xs font-semibold mb-1">金額（円）</label><input type="number" id="txAmount" required min="1" class="w-full border rounded-xl px-3 py-2 text-base font-bold tabular-nums focus:ring-2 focus:ring-indigo-500" /></div>
         </div>
         <div><label class="block text-xs font-semibold mb-1">支払い方法</label><select id="txMethod" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select></div>
         <div><label class="block text-xs font-semibold mb-1">カテゴリ</label><select id="txCategory" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white"><option value="食費">食費</option><option value="外食・カフェ">外食・カフェ</option><option value="日用品・ドラッグストア">日用品・ドラッグストア</option><option value="飲料・自販機">飲料・自販機</option><option value="交通費">交通費</option><option value="Amazon・ネット通販">Amazon・ネット通販</option><option value="趣味・交際費">趣味・交際費</option><option value="住宅ローン・管理費">住宅ローン・管理費</option><option value="水道光熱・通信費">水道光熱・通信費</option><option value="その他">その他</option></select></div>
@@ -254,33 +255,30 @@
     </div>
   </div>
 
-  <!-- MODAL: Add New Account/Bank/Card -->
   <div id="addAccountModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex justify-between border-b pb-3"><h3 id="addAccountTitle" class="font-bold">口座・カードの追加</h3><button onclick="closeModal('addAccountModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
       <form onsubmit="handleAddAccount(event)" class="space-y-3.5">
         <input type="hidden" id="addAccountType" />
-        <div><label class="block text-xs font-semibold mb-1">名称</label><input type="text" id="addAccountName" required placeholder="例：〇〇銀行、〇〇カード" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-        <div id="addAmountWrapper">
-          <label class="block text-xs font-semibold mb-1">初期残高（円）</label><input type="number" id="addAccountAmount" class="w-full border rounded-xl px-3 py-2 text-base font-bold tabular-nums" value="0" />
-        </div>
+        <div><label class="block text-xs font-semibold mb-1">名称</label><input type="text" id="addAccountName" required placeholder="例：住信SBIネット銀行、アメックス" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+        <div id="addAmountWrapper"><label class="block text-xs font-semibold mb-1">初期残高（円）</label><input type="number" id="addAccountAmount" class="w-full border rounded-xl px-3 py-2 text-base font-bold tabular-nums" value="0" /></div>
+        <div id="addBankTypeWrapper" class="hidden"><label class="block text-xs font-semibold mb-1">口座の種類</label><select id="addBankKind" class="w-full border rounded-xl px-3 py-2 text-sm bg-white"><option value="sub">決済・引落用</option><option value="savings">貯蓄用</option></select></div>
         <div id="addCardBankWrapper" class="hidden space-y-3">
           <div><label class="block text-xs font-semibold mb-1">引落銀行</label><select id="addCardDebitBank" class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select></div>
           <div><label class="block text-xs font-semibold mb-1">引落日</label><input type="text" id="addCardDebitDay" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
         </div>
-        <div><label class="block text-xs font-semibold mb-1">用途メモ</label><input type="text" id="addAccountRole" placeholder="例：生活費、貯蓄用" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-semibold mb-1">用途メモ</label><input type="text" id="addAccountRole" placeholder="例：生活費、サブ決済用" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
         <div class="flex gap-2.5 pt-2"><button type="button" onclick="closeModal('addAccountModal')" class="flex-1 py-2.5 rounded-xl border text-sm font-semibold">キャンセル</button><button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold">追加</button></div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Edit Account -->
   <div id="editAccountModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex justify-between border-b pb-3"><h3 id="editAccountTitle" class="font-bold">口座・カード編集</h3><button onclick="closeModal('editAccountModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
       <form onsubmit="handleSaveAccountEdit(event)" class="space-y-3.5">
         <input type="hidden" id="editAccountType" /><input type="hidden" id="editAccountId" />
-        <div><label class="block text-xs font-semibold mb-1">現在残高（円）</label><input type="number" id="editAccountAmount" class="w-full border rounded-xl px-3 py-2 text-base font-bold" /></div>
+        <div><label class="block text-xs font-semibold mb-1">現在残高（円）</label><input type="number" id="editAccountAmount" class="w-full border rounded-xl px-3 py-2 text-base font-bold tabular-nums" /></div>
         <div id="editCardBankWrapper" class="hidden space-y-3">
           <div><label class="block text-xs font-semibold mb-1">引落銀行</label><select id="editCardDebitBank" class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select></div>
           <div><label class="block text-xs font-semibold mb-1">引落日</label><input type="text" id="editCardDebitDay" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
@@ -294,7 +292,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Add Fixed Expense -->
   <div id="addFixedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex justify-between border-b pb-3"><h3 class="font-bold">固定費・引落予定の追加</h3><button onclick="closeModal('addFixedModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -311,7 +308,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Cloud Sync Auth -->
   <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex justify-between border-b pb-3"><h3 class="font-bold flex items-center gap-2"><i data-lucide="cloud" class="w-5 h-5 text-indigo-600"></i>同期設定</h3><button onclick="closeModal('authModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -332,7 +328,6 @@
     </div>
   </div>
 
-  <!-- MODAL: CSV IMPORT -->
   <div id="csvImportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl border flex flex-col max-h-[90vh]">
       <div class="flex justify-between border-b pb-3 shrink-0">
@@ -342,10 +337,13 @@
       <div class="overflow-y-auto py-4 space-y-4 flex-1">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border">
           <div><label class="block text-xs font-bold mb-1">1. 取り込み元</label><select id="csvSourceMethod" onchange="reparseCurrentCsv()" class="w-full border rounded-xl px-3 py-2 text-xs bg-white"></select></div>
-          <div><label class="block text-xs font-bold mb-1">2. CSVファイル</label><input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCsvFileSelect(event)" class="w-full text-xs" /></div>
+          <div><label class="block text-xs font-bold mb-1">2. CSVファイル（UTF-8 / Shift-JIS自動判別）</label><input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCsvFileSelect(event)" class="w-full text-xs" /></div>
         </div>
         <div id="csvPreviewSection" class="hidden space-y-2.5">
-          <div class="flex justify-between text-xs bg-indigo-50 p-2 rounded-xl"><span id="csvNewCount">0件</span> <span id="csvTotalAmount" class="font-bold text-rose-600">¥0</span></div>
+          <div class="flex justify-between text-xs bg-indigo-50 p-2.5 rounded-xl">
+            <span>新規抽出: <strong id="csvNewCount">0件</strong> / 重複スキップ: <strong id="csvDupCount">0件</strong></span>
+            <span>合計: <strong id="csvTotalAmount" class="font-bold text-rose-600">¥0</strong></span>
+          </div>
           <div class="overflow-x-auto border rounded-xl max-h-64">
             <table class="w-full text-left text-xs"><tbody id="csvPreviewBody" class="divide-y"></tbody></table>
           </div>
@@ -358,48 +356,49 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    window._firebaseModules = { initializeApp, getFirestore, doc, setDoc, getDoc, onSnapshot };
-    if (window.initCloudSyncOnLoad) window.initCloudSyncOnLoad();
-  </script>
-
   <script>
-    const STORAGE_KEY = 'myfin_personal_v2';
-    const SYNC_META_KEY = 'myfin_sync_meta_v2';
+    const STORAGE_KEY = 'myfin_personal_v1';
+    const SYNC_META_KEY = 'myfin_sync_meta_v1';
+    const ALL_CATEGORIES = ['食費', '外食・カフェ', '日用品・ドラッグストア', '飲料・自販機', '交通費', 'Amazon・ネット通販', '趣味・交際費', '住宅ローン・管理費', '水道光熱・通信費', 'その他'];
 
     const DEFAULT_STATE = {
       settings: { monthlyBudget: 280000, paypayAlertLimit: 70000 },
       banks: [
-        { id: 'resona', name: 'りそな銀行', role: '給与振込・固定費', balance: 485000, type: 'main' },
+        { id: 'resona', name: 'りそな銀行', role: '給与振込・住宅ローン・管理費・カブアンド引落', balance: 485000, type: 'main' },
         { id: 'rakuten_bank', name: '楽天銀行', role: '各種引落用', balance: 210000, type: 'debit' },
         { id: 'smbc_bank', name: '三井住友銀行', role: '生活サブ', balance: 145000, type: 'sub' },
         { id: 'mufg_bank', name: '三菱UFJ銀行', role: '生活サブ', balance: 98000, type: 'sub' },
         { id: 'yucho', name: 'ゆうちょ銀行', role: '貯蓄用', balance: 1250000, type: 'savings' },
         { id: 'fukuoka', name: '福岡銀行', role: '貯蓄用', balance: 620000, type: 'savings' },
-        { id: 'paypay_bank', name: 'PayPay銀行', role: '連携用', balance: 15000, type: 'sub' }
+        { id: 'paypay_bank', name: 'PayPay銀行', role: 'PayPay連携用', balance: 15000, type: 'sub' }
       ],
       cards: [
         { id: 'paypay_card', name: 'PayPayカード', role: '普段使い', debitBank: 'paypay_bank', debitDay: '毎月27日' },
         { id: 'rakuten_card', name: '楽天カード', role: '固定費', debitBank: 'rakuten_bank', debitDay: '毎月27日' },
-        { id: 'smbc_card', name: '三井住友カード', role: 'Amazon用', debitBank: 'smbc_bank', debitDay: '毎月26日' },
-        { id: 'kabuand_card', name: 'カブアンドカード', role: '日常決済', debitBank: 'resona', debitDay: '毎月10日' },
+        { id: 'smbc_card', name: '三井住友カード（Amazon）', role: 'Amazon用', debitBank: 'smbc_bank', debitDay: '毎月26日' },
+        { id: 'kabuand_card', name: 'カブアンドカード（JCB）', role: '日常決済', debitBank: 'resona', debitDay: '毎月10日' },
         { id: 'nicos_card', name: 'NICOSカード', role: 'サブ', debitBank: 'mufg_bank', debitDay: '毎月27日' }
       ],
       emoney: [
-        { id: 'paypay', name: 'PayPay', role: 'メイン', balance: 18500, badge: 'P', badgeBg: 'bg-rose-600' },
+        { id: 'paypay', name: 'PayPay', role: 'メイン決済', balance: 18500, badge: 'P', badgeBg: 'bg-rose-600' },
         { id: 'icoca', name: 'ICOCA', role: '交通費', balance: 4320, badge: 'IC', badgeBg: 'bg-sky-600' },
         { id: 'cokeon', name: 'CokeON', role: '自販機', balance: 1200, badge: 'C', badgeBg: 'bg-red-600' },
-        { id: 'cash', name: '現金', role: '財布', balance: 24000, badge: '¥', badgeBg: 'bg-emerald-600' }
+        { id: 'cash', name: '現金（財布）', role: '現金専用', balance: 24000, badge: '¥', badgeBg: 'bg-emerald-600' }
       ],
-      fixedItems: [], transactions: []
+      fixedItems: [
+        { id: 'fx1', name: '住宅ローン引き落とし', day: 27, amount: 78500, bank: 'resona', category: '住宅ローン・管理費', paid: false },
+        { id: 'fx2', name: 'マンション管理費・修繕積立金', day: 27, amount: 22400, bank: 'resona', category: '住宅ローン・管理費', paid: false },
+        { id: 'fx3', name: 'カブアンドカード引き落とし', day: 10, amount: 18500, bank: 'resona', category: 'クレジットカード引落', paid: true }
+      ],
+      transactions: []
     };
 
     let state = loadState();
-    let currentYear = 2026, currentMonth = 12;
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth() + 1;
     let paymentChartInstance = null, categoryChartInstance = null;
     let sortField = 'date', sortDirection = 'desc';
+    let currentCsvRawBuffer = null, parsedCsvRows = [];
 
     function loadState() {
       try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch(e) {}
@@ -408,27 +407,33 @@
     function saveState(skipCloudPush = false) {
       state._updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll(); if(!skipCloudPush) pushStateToCloud();
+      renderAll();
+      if(!skipCloudPush) pushStateToCloud();
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
 
-    // Dynamic Selects Update
+    // Dynamic Selects (preserves selected filter values)
     function updateDynamicSelects() {
       const bOpts = state.banks.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
       const cOpts = state.cards.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       const eOpts = state.emoney.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
 
-      if(document.getElementById('fixedBank')) document.getElementById('fixedBank').innerHTML = bOpts;
-      if(document.getElementById('editCardDebitBank')) document.getElementById('editCardDebitBank').innerHTML = bOpts;
-      if(document.getElementById('addCardDebitBank')) document.getElementById('addCardDebitBank').innerHTML = bOpts;
-      
-      const txOpts = `<optgroup label="電子マネー・現金">${eOpts}</optgroup><optgroup label="クレジットカード">${cOpts}</optgroup><optgroup label="銀行口座">${bOpts}</optgroup>`;
-      if(document.getElementById('txMethod')) document.getElementById('txMethod').innerHTML = txOpts;
-      if(document.getElementById('csvSourceMethod')) document.getElementById('csvSourceMethod').innerHTML = eOpts + cOpts + bOpts;
-      if(document.getElementById('filterMethod')) document.getElementById('filterMethod').innerHTML = `<option value="all">すべての支払い方法</option><option value="paypay_all">★ PayPay関連すべて</option>` + eOpts + cOpts + bOpts;
+      ['fixedBank', 'editCardDebitBank', 'addCardDebitBank'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) { const cur = el.value; el.innerHTML = bOpts; if(cur) el.value = cur; }
+      });
+
+      const txEl = document.getElementById('txMethod');
+      if(txEl) { const cur = txEl.value; txEl.innerHTML = `<optgroup label="電子マネー・現金">${eOpts}</optgroup><optgroup label="クレジットカード">${cOpts}</optgroup><optgroup label="銀行口座">${bOpts}</optgroup>`; if(cur) txEl.value = cur; }
+
+      const csvEl = document.getElementById('csvSourceMethod');
+      if(csvEl) { const cur = csvEl.value; csvEl.innerHTML = eOpts + cOpts + bOpts; if(cur) csvEl.value = cur; }
+
+      const fltEl = document.getElementById('filterMethod');
+      if(fltEl) { const cur = fltEl.value || 'all'; fltEl.innerHTML = `<option value="all">すべての支払い方法</option><option value="paypay_all">★ PayPay関連すべて</option>` + eOpts + cOpts + bOpts; fltEl.value = cur; }
     }
 
-    // Cloud Sync Logic
+    // Cloud Sync Logic (v1 compatible)
     let syncMeta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{"mode":"none","syncKey":""}');
     let pollingTimer = null;
     function updateSyncBadge(status, label) {
@@ -437,23 +442,47 @@
       else if (status === 'syncing') { dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping'; text.textContent = '同期中...'; }
       else { dot.className = 'w-2 h-2 rounded-full bg-slate-400'; text.textContent = '同期設定'; }
     }
-    window.initCloudSyncOnLoad = async function () { if (syncMeta.mode === 'relay' && syncMeta.syncKey) startRelaySync(syncMeta.syncKey); else updateSyncBadge('none'); };
-    async function startRelaySync(syncKey) { updateSyncBadge('connected', `同期中: ${syncKey}`); await pullStateFromRelay(syncKey); if (pollingTimer) clearInterval(pollingTimer); pollingTimer = setInterval(() => pullStateFromRelay(syncKey), 8000); }
+    async function initCloudSync() {
+      if (syncMeta.mode === 'relay' && syncMeta.syncKey) startRelaySync(syncMeta.syncKey);
+      else updateSyncBadge('none');
+    }
+    async function startRelaySync(syncKey) {
+      updateSyncBadge('connected', `同期中: ${syncKey}`);
+      await pullStateFromRelay(syncKey);
+      if (pollingTimer) clearInterval(pollingTimer);
+      pollingTimer = setInterval(() => pullStateFromRelay(syncKey), 8000);
+    }
     async function pullStateFromRelay(syncKey) {
       try {
-        const res = await fetch(`https://kvdb.io/A9xK2mP7qR4tV8wZ1nB6/` + encodeURIComponent('myfin_cloud_v2_' + syncKey.trim().toLowerCase()));
-        if (res.ok) { const r = await res.json(); if (r && r.banks && (!state._updatedAt || (r._updatedAt||0) > state._updatedAt)) { state = r; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); } }
+        const res = await fetch(`https://kvdb.io/A9xK2mP7qR4tV8wZ1nB6/` + encodeURIComponent('myfin_cloud_v1_' + syncKey.trim().toLowerCase()));
+        if (res.ok) {
+          const r = await res.json();
+          if (r && r.banks && (!state._updatedAt || (r._updatedAt||0) > state._updatedAt)) {
+            state = r; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll();
+          }
+        }
       } catch (e) {}
     }
     async function pushStateToCloud() {
       if (syncMeta.mode === 'relay' && syncMeta.syncKey) {
         updateSyncBadge('syncing');
-        try { await fetch(`https://kvdb.io/A9xK2mP7qR4tV8wZ1nB6/` + encodeURIComponent('myfin_cloud_v2_' + syncMeta.syncKey.trim().toLowerCase()), { method: 'POST', body: JSON.stringify(state) }); updateSyncBadge('connected', `同期中: ${syncMeta.syncKey}`); } catch(e) {}
+        try {
+          await fetch(`https://kvdb.io/A9xK2mP7qR4tV8wZ1nB6/` + encodeURIComponent('myfin_cloud_v1_' + syncMeta.syncKey.trim().toLowerCase()), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state)
+          });
+          updateSyncBadge('connected', `同期中: ${syncMeta.syncKey}`);
+        } catch(e) { updateSyncBadge('connected', `同期中: ${syncMeta.syncKey}`); }
       }
     }
     function openAuthModal() {
-      if (syncMeta.mode !== 'none' && syncMeta.syncKey) { document.getElementById('authLoggedOutView').classList.add('hidden'); document.getElementById('authLoggedInView').classList.remove('hidden'); document.getElementById('connectedSyncIdDisplay').textContent = `同期キー: ${syncMeta.syncKey}`; } 
-      else { document.getElementById('authLoggedOutView').classList.remove('hidden'); document.getElementById('authLoggedInView').classList.add('hidden'); }
+      if (syncMeta.mode !== 'none' && syncMeta.syncKey) {
+        document.getElementById('authLoggedOutView').classList.add('hidden');
+        document.getElementById('authLoggedInView').classList.remove('hidden');
+        document.getElementById('connectedSyncIdDisplay').textContent = `同期キー: ${syncMeta.syncKey}`;
+      } else {
+        document.getElementById('authLoggedOutView').classList.remove('hidden');
+        document.getElementById('authLoggedInView').classList.add('hidden');
+      }
       document.getElementById('authModal').classList.remove('hidden'); document.getElementById('authModal').classList.add('flex');
     }
     async function connectCloudSyncRoom() {
@@ -461,11 +490,47 @@
       syncMeta = { mode: 'relay', syncKey: key }; localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta));
       closeModal('authModal'); await startRelaySync(key);
     }
-    function disconnectCloudSync() { if(pollingTimer) clearInterval(pollingTimer); syncMeta = { mode: 'none', syncKey: '' }; localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); updateSyncBadge('none'); closeModal('authModal'); }
+    function disconnectCloudSync() {
+      if(pollingTimer) clearInterval(pollingTimer);
+      syncMeta = { mode: 'none', syncKey: '' }; localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta));
+      updateSyncBadge('none'); closeModal('authModal');
+    }
     async function forceManualSync() { await pullStateFromRelay(syncMeta.syncKey); await pushStateToCloud(); alert('同期しました'); }
 
-    // Transaction Add/Edit Logic
+    // Navigation & Month Events
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if(target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if(btn.dataset.tab===tabName) { btn.classList.add('border-rose-500','text-white'); btn.classList.remove('border-transparent','text-slate-400'); }
+        else { btn.classList.remove('border-rose-500','text-white'); btn.classList.add('border-transparent','text-slate-400'); }
+      });
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        if(btn.dataset.tab===tabName) { btn.classList.add('text-rose-600','font-semibold'); btn.classList.remove('text-slate-500'); }
+        else { btn.classList.remove('text-rose-600','font-semibold'); btn.classList.add('text-slate-500'); }
+      });
+      window.scrollTo(0, 0);
+      renderAll();
+    }
+    function openPayPayFilter() {
+      switchTab('transactions');
+      const flt = document.getElementById('filterMethod');
+      if(flt) { flt.value = 'paypay_all'; renderTransactionsTable(); }
+    }
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      currentMonth--; if(currentMonth < 1) { currentMonth = 12; currentYear--; } renderAll();
+    });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      currentMonth++; if(currentMonth > 12) { currentMonth = 1; currentYear++; } renderAll();
+    });
+
+    // Transaction CRUD
     function openQuickAddModal() {
+      updateDynamicSelects();
       document.getElementById('txId').value = '';
       document.getElementById('txDate').value = `${currentYear}-${String(currentMonth).padStart(2,'0')}-${String(new Date().getDate()).padStart(2,'0')}`;
       document.getElementById('txAmount').value = ''; document.getElementById('txNote').value = '';
@@ -474,6 +539,7 @@
       document.getElementById('txModal').classList.remove('hidden'); document.getElementById('txModal').classList.add('flex');
     }
     function openEditTransactionModal(id) {
+      updateDynamicSelects();
       const tx = state.transactions.find(t => t.id === id); if(!tx) return;
       document.getElementById('txId').value = tx.id; document.getElementById('txDate').value = tx.date;
       document.getElementById('txAmount').value = tx.amount; document.getElementById('txMethod').value = tx.method;
@@ -493,32 +559,36 @@
         if(document.getElementById('txDeductBalance').checked) {
           const m = document.getElementById('txMethod').value;
           const em = state.emoney.find(x=>x.id===m), bk = state.banks.find(x=>x.id===m);
-          if(em) em.balance = Math.max(0, em.balance - amt);
-          if(bk) bk.balance = Math.max(0, bk.balance - amt);
+          if(em) em.balance = Math.max(0, Number(em.balance) - amt);
+          if(bk) bk.balance = Math.max(0, Number(bk.balance) - amt);
         }
       }
       saveState(); closeModal('txModal');
     }
-    function deleteTransaction(id) { if(confirm('削除しますか？')) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); } }
+    function deleteTransaction(id) { if(confirm('この明細を削除しますか？')) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); } }
     function toggleSort(field) {
       if(sortField === field) sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
       else { sortField = field; sortDirection = (field==='amount' || field==='date') ? 'desc' : 'asc'; }
       renderTransactionsTable();
     }
 
-    // Account Add/Edit/Delete Logic
+    // Account CRUD
     function openAddAccountModal(type) {
+      updateDynamicSelects();
       document.getElementById('addAccountType').value = type;
       document.getElementById('addAccountName').value = '';
       document.getElementById('addAccountAmount').value = 0;
       document.getElementById('addAccountRole').value = '';
-      const amtWrap = document.getElementById('addAmountWrapper'), cardWrap = document.getElementById('addCardBankWrapper');
-      if(type === 'bank' || type === 'emoney') {
-        document.getElementById('addAccountTitle').textContent = type==='bank' ? '銀行口座の追加' : '電子マネー・現金の追加';
-        amtWrap.classList.remove('hidden'); cardWrap.classList.add('hidden');
+      const amtWrap = document.getElementById('addAmountWrapper'), cardWrap = document.getElementById('addCardBankWrapper'), bankTypeWrap = document.getElementById('addBankTypeWrapper');
+      if(type === 'bank') {
+        document.getElementById('addAccountTitle').textContent = '銀行口座の追加';
+        amtWrap.classList.remove('hidden'); bankTypeWrap.classList.remove('hidden'); cardWrap.classList.add('hidden');
+      } else if(type === 'emoney') {
+        document.getElementById('addAccountTitle').textContent = '電子マネー・現金の追加';
+        amtWrap.classList.remove('hidden'); bankTypeWrap.classList.add('hidden'); cardWrap.classList.add('hidden');
       } else {
         document.getElementById('addAccountTitle').textContent = 'クレジットカードの追加';
-        amtWrap.classList.add('hidden'); cardWrap.classList.remove('hidden');
+        amtWrap.classList.add('hidden'); bankTypeWrap.classList.add('hidden'); cardWrap.classList.remove('hidden');
         document.getElementById('addCardDebitDay').value = '毎月27日';
       }
       document.getElementById('addAccountModal').classList.remove('hidden'); document.getElementById('addAccountModal').classList.add('flex');
@@ -527,46 +597,47 @@
       e.preventDefault();
       const type = document.getElementById('addAccountType').value, name = document.getElementById('addAccountName').value.trim(), amt = Number(document.getElementById('addAccountAmount').value) || 0, role = document.getElementById('addAccountRole').value.trim();
       const id = type + '_' + Date.now();
-      if(type === 'bank') state.banks.push({ id, name, balance: amt, role, type: 'sub' });
-      if(type === 'emoney') state.emoney.push({ id, name, balance: amt, role, badge: name.substring(0,2), badgeBg: 'bg-slate-600' });
+      if(type === 'bank') state.banks.push({ id, name, balance: amt, role, type: document.getElementById('addBankKind').value });
+      if(type === 'emoney') state.emoney.push({ id, name, balance: amt, role, badge: name.substring(0,2), badgeBg: 'bg-slate-700' });
       if(type === 'card') state.cards.push({ id, name, role, debitBank: document.getElementById('addCardDebitBank').value, debitDay: document.getElementById('addCardDebitDay').value });
       saveState(); closeModal('addAccountModal');
     }
     function openEditAccountModal(type, id) {
+      updateDynamicSelects();
       document.getElementById('editAccountType').value = type; document.getElementById('editAccountId').value = id;
       const amtInput = document.getElementById('editAccountAmount'), cardWrap = document.getElementById('editCardBankWrapper');
       if(type === 'bank' || type === 'emoney') {
-        const acc = type==='bank'?state.banks.find(b=>b.id===id):state.emoney.find(e=>e.id===id);
+        const acc = type==='bank'?state.banks.find(b=>b.id===id):state.emoney.find(e=>e.id===id); if(!acc) return;
         document.getElementById('editAccountTitle').textContent = acc.name + ' 編集';
         amtInput.value = acc.balance; amtInput.parentElement.classList.remove('hidden');
-        document.getElementById('editAccountRole').value = acc.role; cardWrap.classList.add('hidden');
+        document.getElementById('editAccountRole').value = acc.role || ''; cardWrap.classList.add('hidden');
       } else {
-        const acc = state.cards.find(c=>c.id===id);
+        const acc = state.cards.find(c=>c.id===id); if(!acc) return;
         document.getElementById('editAccountTitle').textContent = acc.name + ' 設定';
         amtInput.parentElement.classList.add('hidden'); cardWrap.classList.remove('hidden');
-        document.getElementById('editCardDebitBank').value = acc.debitBank; document.getElementById('editCardDebitDay').value = acc.debitDay; document.getElementById('editAccountRole').value = acc.role;
+        document.getElementById('editCardDebitBank').value = acc.debitBank; document.getElementById('editCardDebitDay').value = acc.debitDay; document.getElementById('editAccountRole').value = acc.role || '';
       }
       document.getElementById('editAccountModal').classList.remove('hidden'); document.getElementById('editAccountModal').classList.add('flex');
     }
     function handleSaveAccountEdit(e) {
       e.preventDefault();
       const type = document.getElementById('editAccountType').value, id = document.getElementById('editAccountId').value, amt = Number(document.getElementById('editAccountAmount').value), role = document.getElementById('editAccountRole').value;
-      if(type==='bank') { let b=state.banks.find(x=>x.id===id); b.balance=amt; b.role=role; }
-      if(type==='emoney') { let e=state.emoney.find(x=>x.id===id); e.balance=amt; e.role=role; }
-      if(type==='card') { let c=state.cards.find(x=>x.id===id); c.debitBank=document.getElementById('editCardDebitBank').value; c.debitDay=document.getElementById('editCardDebitDay').value; c.role=role; }
+      if(type==='bank') { let b=state.banks.find(x=>x.id===id); if(b){ b.balance=amt; b.role=role; } }
+      if(type==='emoney') { let e=state.emoney.find(x=>x.id===id); if(e){ e.balance=amt; e.role=role; } }
+      if(type==='card') { let c=state.cards.find(x=>x.id===id); if(c){ c.debitBank=document.getElementById('editCardDebitBank').value; c.debitDay=document.getElementById('editCardDebitDay').value; c.role=role; } }
       saveState(); closeModal('editAccountModal');
     }
     function deleteAccount() {
       const type = document.getElementById('editAccountType').value, id = document.getElementById('editAccountId').value;
-      if(!confirm('削除しますか？関連する明細は残りますが、表示がIDになります。')) return;
+      if(!confirm('この項目を削除しますか？')) return;
       if(type==='bank') state.banks = state.banks.filter(x=>x.id!==id);
       if(type==='emoney') state.emoney = state.emoney.filter(x=>x.id!==id);
       if(type==='card') state.cards = state.cards.filter(x=>x.id!==id);
       saveState(); closeModal('editAccountModal');
     }
 
-    // Fixed Items & Settings
-    function openAddFixedModal() { document.getElementById('addFixedModal').classList.remove('hidden'); document.getElementById('addFixedModal').classList.add('flex'); }
+    // Fixed & Settings
+    function openAddFixedModal() { updateDynamicSelects(); document.getElementById('addFixedModal').classList.remove('hidden'); document.getElementById('addFixedModal').classList.add('flex'); }
     function handleAddFixedItem(e) {
       e.preventDefault();
       state.fixedItems.push({ id:'fx_'+Date.now(), name:document.getElementById('fixedName').value, day:Number(document.getElementById('fixedDay').value), amount:Number(document.getElementById('fixedAmount').value), bank:document.getElementById('fixedBank').value, category:document.getElementById('fixedCategory').value, paid:false });
@@ -574,66 +645,118 @@
     }
     function toggleFixedPaid(id) { const item = state.fixedItems.find(f => f.id === id); if(item) { item.paid = !item.paid; saveState(); } }
     function deleteFixedItem(id) { if(confirm('削除しますか？')) { state.fixedItems = state.fixedItems.filter(f => f.id !== id); saveState(); } }
-    function saveBudgetSettings() { state.settings.monthlyBudget = Number(document.getElementById('settingMonthlyBudget').value)||280000; state.settings.paypayAlertLimit = Number(document.getElementById('settingPaypayLimit').value)||70000; saveState(); alert('保存しました'); }
-    function exportDataJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `myfin_backup.json`; a.click(); }
-    function importDataJson(e) { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload=function(ev){ try{ state=JSON.parse(ev.target.result); saveState(); alert('復元しました'); }catch(err){} }; r.readAsText(f); }
-    function clearSampleTransactions() { if(confirm('明細を0件にしますか？')) { state.transactions = []; saveState(); } }
-    function resetAllToDefault() { if(confirm('初期化しますか？')) { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); } }
+    function saveBudgetSettings() { state.settings.monthlyBudget = Number(document.getElementById('settingMonthlyBudget').value)||280000; state.settings.paypayAlertLimit = Number(document.getElementById('settingPaypayLimit').value)||70000; saveState(); alert('予算設定を保存しました'); }
+    function exportDataJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `myfin_backup_${new Date().toISOString().slice(0,10)}.json`; a.click(); }
+    function importDataJson(e) { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload=function(ev){ try{ const d=JSON.parse(ev.target.result); if(d&&d.banks){ state=d; saveState(); alert('データを復元しました'); } }catch(err){ alert('読み込みエラー'); } }; r.readAsText(f); }
+    function clearSampleTransactions() { if(confirm('明細をすべて削除して0件にしますか？')) { state.transactions = []; saveState(); } }
+    function resetAllToDefault() { if(confirm('すべて初期状態に戻しますか？')) { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); } }
 
-    // Rendering
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-tab').forEach(btn => { if(btn.dataset.tab===tabName) btn.classList.add('border-rose-500','text-white'); else btn.classList.remove('border-rose-500','text-white'); });
-      document.querySelectorAll('.mobile-nav-tab').forEach(btn => { if(btn.dataset.tab===tabName) btn.classList.add('text-rose-600'); else btn.classList.remove('text-rose-600'); });
-      window.scrollTo(0,0); renderAll();
-    }
-
-    const formatYen = num => '¥' + Math.round(Number(num||0)).toLocaleString();
+    // Helpers & Renderers
+    const formatYen = num => '¥' + Math.round(Number(num||0)).toLocaleString('ja-JP');
     const METHOD_META = { paypay:{label:'PayPay', badgeClass:'bg-rose-600 text-white'}, paypay_card:{label:'PayPayカード', badgeClass:'bg-rose-100 text-rose-800'} };
-
     function getMethodDisplay(mId) {
       if(METHOD_META[mId]) return { label: METHOD_META[mId].label, badge: METHOD_META[mId].badgeClass };
-      if(state.cards.find(x=>x.id===mId)) return { label: state.cards.find(x=>x.id===mId).name, badge: 'bg-indigo-100 text-indigo-800' };
-      if(state.emoney.find(x=>x.id===mId)) return { label: state.emoney.find(x=>x.id===mId).name, badge: 'bg-emerald-100 text-emerald-800' };
-      if(state.banks.find(x=>x.id===mId)) return { label: state.banks.find(x=>x.id===mId).name, badge: 'bg-teal-100 text-teal-800' };
+      const c = state.cards.find(x=>x.id===mId); if(c) return { label: c.name, badge: 'bg-indigo-100 text-indigo-800' };
+      const e = state.emoney.find(x=>x.id===mId); if(e) return { label: e.name, badge: 'bg-emerald-100 text-emerald-800' };
+      const b = state.banks.find(x=>x.id===mId); if(b) return { label: b.name, badge: 'bg-teal-100 text-teal-800' };
       return { label: mId, badge: 'bg-slate-200 text-slate-700' };
     }
 
     function renderAll() {
       updateDynamicSelects();
+      const ym = `${currentYear}-${String(currentMonth).padStart(2,'0')}`;
       document.getElementById('currentMonthLabel').textContent = `${currentYear}年${currentMonth}月`;
-      const txs = state.transactions.filter(t => t.date && t.date.startsWith(`${currentYear}-${String(currentMonth).padStart(2,'0')}`));
-      
-      const totalVar = txs.reduce((s,t)=>s+Number(t.amount), 0), totalFix = state.fixedItems.reduce((s,f)=>s+Number(f.amount), 0);
-      document.getElementById('kpiTotalExpense').textContent = formatYen(totalVar+totalFix); document.getElementById('kpiVariableExpense').textContent = formatYen(totalVar); document.getElementById('kpiFixedDebit').textContent = formatYen(totalFix); document.getElementById('kpiTotalAssets').textContent = formatYen(state.banks.reduce((s,b)=>s+b.balance,0)+state.emoney.reduce((s,e)=>s+e.balance,0));
+      const txs = state.transactions.filter(t => t.date && t.date.startsWith(ym)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 
-      const paypayAppSum = txs.filter(t=>t.method==='paypay').reduce((s,t)=>s+Number(t.amount),0), paypayCardSum = txs.filter(t=>t.method==='paypay_card').reduce((s,t)=>s+Number(t.amount),0);
-      document.getElementById('dashPaypayTotal').textContent = formatYen(paypayAppSum+paypayCardSum);
-      document.getElementById('dashPaypayBreakdown').textContent = `アプリ ${formatYen(paypayAppSum)} / カード ${formatYen(paypayCardSum)}`;
-      document.getElementById('dashPaypayCount').textContent = txs.filter(t=>t.method.includes('paypay')).length + '回';
-      
-      document.getElementById('dashboardRecentList').innerHTML = txs.slice(0,6).map(t => {
-        const meta = getMethodDisplay(t.method);
-        return `<div onclick="openEditTransactionModal('${t.id}')" class="cursor-pointer hover:bg-slate-50 px-2 rounded-lg py-2.5 flex items-center justify-between transition"><div class="flex items-center gap-2.5"><span class="text-[11px] text-slate-400 font-bold">${t.date.slice(5)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${meta.badge}">${meta.label}</span><div><div class="text-xs font-bold">${t.note || t.category}</div><div class="text-[10px] text-slate-500">${t.category}</div></div></div><div class="text-sm font-bold">${formatYen(t.amount)}</div></div>`;
-      }).join('');
+      // KPI & PayPay Insight
+      const totalVar = txs.reduce((s,t)=>s+Number(t.amount), 0);
+      const totalFix = state.fixedItems.reduce((s,f)=>s+Number(f.amount), 0);
+      const totalExp = totalVar + totalFix;
+      const budget = state.settings.monthlyBudget || 280000;
+      const pct = Math.min(100, Math.round((totalExp / budget) * 100));
 
+      document.getElementById('kpiTotalExpense').textContent = formatYen(totalExp);
+      document.getElementById('kpiBudgetPct').textContent = `${pct}% (${formatYen(budget)}中)`;
+      const bar = document.getElementById('kpiBudgetBar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-1.5 rounded-full transition-all duration-300 ${pct > 90 ? 'bg-rose-600' : 'bg-emerald-500'}`;
+      document.getElementById('kpiVariableExpense').textContent = formatYen(totalVar);
+      document.getElementById('kpiFixedDebit').textContent = formatYen(totalFix);
+
+      const bankTotal = state.banks.reduce((s,b)=>s+Number(b.balance), 0);
+      const emoneyTotal = state.emoney.reduce((s,e)=>s+Number(e.balance), 0);
+      const savingsTotal = state.banks.filter(b=>b.type==='savings').reduce((s,b)=>s+Number(b.balance), 0);
+      document.getElementById('kpiTotalAssets').textContent = formatYen(bankTotal + emoneyTotal);
+      document.getElementById('kpiSavingsSub').textContent = `うち貯蓄用口座: ${formatYen(savingsTotal)}`;
+
+      const ppApp = txs.filter(t=>t.method==='paypay').reduce((s,t)=>s+Number(t.amount), 0);
+      const ppCard = txs.filter(t=>t.method==='paypay_card').reduce((s,t)=>s+Number(t.amount), 0);
+      const ppTotal = ppApp + ppCard;
+      const ppCount = txs.filter(t=>t.method==='paypay'||t.method==='paypay_card').length;
+      const ppShare = totalExp > 0 ? Math.round((ppTotal / totalExp) * 100) : 0;
+      const ppAvg = ppCount > 0 ? Math.round(ppTotal / ppCount) : 0;
+      const ppLimit = state.settings.paypayAlertLimit || 70000;
+
+      document.getElementById('dashPaypayTotal').textContent = formatYen(ppTotal);
+      document.getElementById('dashPaypayBreakdown').textContent = `アプリ ${formatYen(ppApp)} / カード ${formatYen(ppCard)}`;
+      document.getElementById('dashPaypayShare').textContent = `${ppShare}%`;
+      document.getElementById('dashPaypayCount').textContent = `${ppCount}回`;
+      document.getElementById('dashPaypayAvg').textContent = `平均 ${formatYen(ppAvg)}`;
+
+      const badge = document.getElementById('paypayAlertBadge'), head = document.getElementById('paypayHeadline');
+      if(ppTotal >= ppLimit) {
+        badge.textContent = '⚠ 警戒ライン超過'; badge.className = 'bg-amber-300 text-slate-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full';
+        head.textContent = `PayPay利用が上限目安（${formatYen(ppLimit)}）を超えています`;
+      } else {
+        badge.textContent = '✓ 予算ペース内'; badge.className = 'bg-emerald-300 text-slate-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full';
+        head.textContent = `PayPay残枠：あと ${formatYen(ppLimit - ppTotal)}`;
+      }
+
+      // Recent List
+      document.getElementById('dashboardRecentList').innerHTML = txs.length === 0
+        ? `<div class="py-8 text-center text-xs text-slate-400">今月の明細はまだありません。</div>`
+        : txs.slice(0, 6).map(t => {
+            const meta = getMethodDisplay(t.method);
+            return `<div onclick="openEditTransactionModal('${t.id}')" class="cursor-pointer hover:bg-slate-50 px-2 rounded-lg py-2.5 flex items-center justify-between transition"><div class="flex items-center gap-2.5 min-w-0"><span class="text-[11px] text-slate-400 font-bold shrink-0">${t.date.slice(5)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${meta.badge}">${meta.label}</span><div class="min-w-0"><div class="text-xs font-bold truncate">${t.note || t.category}</div><div class="text-[10px] text-slate-500">${t.category}</div></div></div><div class="text-sm font-bold shrink-0">${formatYen(t.amount)}</div></div>`;
+          }).join('');
+
+      // Bank Watchlist
       document.getElementById('dashboardBankCheckList').innerHTML = state.banks.map(b => {
-        const unpaid = state.fixedItems.filter(f=>f.bank===b.id && !f.paid).reduce((s,f)=>s+f.amount,0);
-        if(b.type === 'savings' && unpaid === 0) return ''; // Hide savings from alerts if no debits
-        return `<div onclick="openEditAccountModal('bank', '${b.id}')" class="cursor-pointer hover:shadow-md transition p-3 rounded-xl border ${b.balance<unpaid?'border-rose-300 bg-rose-50':'border-slate-200 bg-slate-50'}"><div class="flex justify-between mb-1"><span class="text-xs font-bold">${b.name}</span><span class="text-xs font-bold">残高 ${formatYen(b.balance)}</span></div><div class="text-[11px] text-slate-500 flex justify-between"><span>引落予定: ${formatYen(unpaid)}</span></div></div>`;
+        const unpaid = state.fixedItems.filter(f=>f.bank===b.id && !f.paid).reduce((s,f)=>s+Number(f.amount), 0);
+        const linkedCards = state.cards.filter(c=>c.debitBank===b.id).map(c=>c.id);
+        const cardSpend = txs.filter(t=>linkedCards.includes(t.method)).reduce((s,t)=>s+Number(t.amount), 0);
+        const planned = unpaid + cardSpend;
+        if(b.type === 'savings' && planned === 0) return '';
+        const isShort = Number(b.balance) < planned;
+        return `<div onclick="openEditAccountModal('bank', '${b.id}')" class="cursor-pointer hover:shadow-md transition p-3 rounded-xl border ${isShort?'border-rose-300 bg-rose-50':'border-slate-200 bg-slate-50'}"><div class="flex justify-between mb-1"><span class="text-xs font-bold">${b.name}</span><span class="text-xs font-bold ${isShort?'text-rose-600':''}">残高 ${formatYen(b.balance)}</span></div><div class="text-[11px] text-slate-500 flex justify-between"><span>引落・カード計: ${formatYen(planned)}</span><span class="${isShort?'text-rose-600 font-bold':'text-emerald-600 font-semibold'}">${isShort?'⚠ 不足見込':'✓ OK'}</span></div></div>`;
       }).join('');
 
-      // Draw Charts
+      // Charts & Legend
+      const palette = ['#e11d48','#fb7185','#0284c7','#059669','#d97706','#4f46e5','#64748b'];
       const methodTotals = {}; txs.forEach(t => { const l = getMethodDisplay(t.method).label; methodTotals[l] = (methodTotals[l]||0) + Number(t.amount); });
       const methodEntries = Object.entries(methodTotals).sort((a,b)=>b[1]-a[1]);
       if (paymentChartInstance) paymentChartInstance.destroy();
-      paymentChartInstance = new Chart(document.getElementById('paymentMethodChart'), { type: 'doughnut', data: { labels: methodEntries.length?methodEntries.map(e=>e[0]):['なし'], datasets: [{ data: methodEntries.length?methodEntries.map(e=>e[1]):[1], backgroundColor: methodEntries.length?['#e11d48','#fb7185','#0284c7','#059669','#d97706']:['#e2e8f0'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false } } } });
+      paymentChartInstance = new Chart(document.getElementById('paymentMethodChart'), {
+        type: 'doughnut',
+        data: { labels: methodEntries.length?methodEntries.map(e=>e[0]):['なし'], datasets: [{ data: methodEntries.length?methodEntries.map(e=>e[1]):[1], backgroundColor: methodEntries.length?palette:['#e2e8f0'] }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false } } }
+      });
+      document.getElementById('paymentMethodLegend').innerHTML = methodEntries.length === 0
+        ? `<div class="text-center text-slate-400">明細を記録するとグラフが表示されます</div>`
+        : methodEntries.slice(0,5).map(([l,v],i)=>`<div class="flex justify-between"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${palette[i%palette.length]}"></span><span>${l}</span></div><span class="font-bold tabular-nums">${formatYen(v)}</span></div>`).join('');
 
       const catTotals = {}; txs.forEach(t => { catTotals[t.category] = (catTotals[t.category]||0) + Number(t.amount); });
       const catEntries = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
       if (categoryChartInstance) categoryChartInstance.destroy();
-      categoryChartInstance = new Chart(document.getElementById('categoryChart'), { type: 'bar', data: { labels: catEntries.map(e=>e[0]), datasets: [{ data: catEntries.map(e=>e[1]), backgroundColor: '#f43f5e', borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { display: false } } } } });
+      categoryChartInstance = new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: { labels: catEntries.map(e=>e[0]), datasets: [{ data: catEntries.map(e=>e[1]), backgroundColor: '#f43f5e', borderRadius: 4 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { display: false } } } }
+      });
+
+      // Settings values
+      document.getElementById('settingMonthlyBudget').value = budget;
+      document.getElementById('settingPaypayLimit').value = ppLimit;
 
       renderTransactionsTable();
       renderAccountsTab();
@@ -642,15 +765,24 @@
     }
 
     function renderTransactionsTable() {
-      let txs = state.transactions.filter(t => t.date && t.date.startsWith(`${currentYear}-${String(currentMonth).padStart(2,'0')}`));
-      const mF = document.getElementById('filterMethod')?.value || 'all', cF = document.getElementById('filterCategory')?.value || 'all', sF = (document.getElementById('filterSearch')?.value||'').trim().toLowerCase();
-      if(mF==='paypay_all') txs = txs.filter(t=>t.method==='paypay'||t.method==='paypay_card'); else if(mF!=='all') txs = txs.filter(t=>t.method===mF);
+      const ym = `${currentYear}-${String(currentMonth).padStart(2,'0')}`;
+      let txs = state.transactions.filter(t => t.date && t.date.startsWith(ym));
+      const mF = document.getElementById('filterMethod')?.value || 'all';
+      const cF = document.getElementById('filterCategory')?.value || 'all';
+      const sF = (document.getElementById('filterSearch')?.value||'').trim().toLowerCase();
+
+      if(mF==='paypay_all') txs = txs.filter(t=>t.method==='paypay'||t.method==='paypay_card');
+      else if(mF!=='all') txs = txs.filter(t=>t.method===mF);
       if(cF!=='all') txs = txs.filter(t=>t.category===cF);
       if(sF) txs = txs.filter(t=>(t.note||'').toLowerCase().includes(sF)||(t.category||'').toLowerCase().includes(sF));
 
       txs.sort((a,b) => {
         let cmp = 0;
-        if(sortField==='amount') cmp = a.amount - b.amount; else if(sortField==='date') cmp = (a.date||'').localeCompare(b.date||''); else if(sortField==='category') cmp = (a.category||'').localeCompare(b.category||''); else cmp = (a.note||'').localeCompare(b.note||'');
+        if(sortField==='amount') cmp = Number(a.amount) - Number(b.amount);
+        else if(sortField==='date') cmp = (a.date||'').localeCompare(b.date||'');
+        else if(sortField==='method') cmp = getMethodDisplay(a.method).label.localeCompare(getMethodDisplay(b.method).label, 'ja');
+        else if(sortField==='category') cmp = (a.category||'').localeCompare(b.category||'', 'ja');
+        else cmp = (a.note||'').localeCompare(b.note||'', 'ja');
         return sortDirection === 'asc' ? cmp : -cmp;
       });
 
@@ -659,85 +791,109 @@
         if(el) { el.textContent = f===sortField ? (sortDirection==='asc'?'▲':'▼') : '↕'; el.className = f===sortField?'text-rose-600 font-bold':'text-slate-300'; }
       });
 
-      if(document.getElementById('filteredCount')) document.getElementById('filteredCount').textContent = txs.length+'件';
-      if(document.getElementById('filteredSum')) document.getElementById('filteredSum').textContent = formatYen(txs.reduce((s,t)=>s+Number(t.amount),0));
+      document.getElementById('filteredCount').textContent = `${txs.length}件`;
+      document.getElementById('filteredSum').textContent = formatYen(txs.reduce((s,t)=>s+Number(t.amount),0));
 
-      document.getElementById('transactionsTableBody').innerHTML = txs.map(t => {
-        const meta = getMethodDisplay(t.method);
-        return `<tr onclick="openEditTransactionModal('${t.id}')" class="cursor-pointer hover:bg-indigo-50 transition border-b border-slate-50"><td class="py-3 px-2 text-xs text-slate-500 whitespace-nowrap">${t.date}</td><td class="py-3 px-2"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${meta.badge}">${meta.label}</span></td><td class="py-3 px-2 text-xs font-bold text-slate-700">${t.category}</td><td class="py-3 px-2 text-xs text-slate-600 max-w-[120px] truncate">${t.note||'-'}</td><td class="py-3 px-2 text-right font-bold text-slate-900">${formatYen(t.amount)}</td><td class="py-3 px-2 text-center" onclick="event.stopPropagation()"><button onclick="deleteTransaction('${t.id}')" class="text-slate-300 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
-      }).join('');
+      document.getElementById('transactionsTableBody').innerHTML = txs.length === 0
+        ? `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">条件に一致する明細がありません</td></tr>`
+        : txs.map(t => {
+            const meta = getMethodDisplay(t.method);
+            return `<tr onclick="openEditTransactionModal('${t.id}')" class="cursor-pointer hover:bg-indigo-50/70 transition border-b border-slate-50"><td class="py-3 px-2 text-xs text-slate-500 whitespace-nowrap tabular-nums">${t.date}</td><td class="py-3 px-2 whitespace-nowrap"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${meta.badge}">${meta.label}</span></td><td class="py-3 px-2 text-xs font-bold text-slate-700 whitespace-nowrap">${t.category}</td><td class="py-3 px-2 text-xs text-slate-600 max-w-[160px] truncate">${t.note||'-'}</td><td class="py-3 px-2 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatYen(t.amount)}</td><td class="py-3 px-2 text-center" onclick="event.stopPropagation()"><button onclick="deleteTransaction('${t.id}')" class="text-slate-300 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
+          }).join('');
+      lucide.createIcons();
     }
 
     function renderAccountsTab() {
-      document.getElementById('banksGrid').innerHTML = state.banks.map(b => `<div onclick="openEditAccountModal('bank','${b.id}')" class="cursor-pointer border p-4 rounded-xl hover:border-indigo-300 transition ${b.type==='savings'?'bg-emerald-50 border-emerald-200':'bg-slate-50'}"><div class="flex justify-between"><span class="font-bold">${b.name}</span><span class="text-[10px] px-2 rounded-full ${b.type==='savings'?'bg-emerald-100':'bg-slate-200'}">${b.type==='savings'?'貯蓄用':'引落用'}</span></div><div class="text-xl font-bold my-1">${formatYen(b.balance)}</div><div class="text-[11px] text-slate-500">${b.role}</div></div>`).join('');
-      document.getElementById('cardsGrid').innerHTML = state.cards.map(c => { const s = state.transactions.filter(t=>t.method===c.id && t.date.startsWith(`${currentYear}-${String(currentMonth).padStart(2,'0')}`)).reduce((s,t)=>s+t.amount,0); const dBank = state.banks.find(b=>b.id===c.debitBank); return `<div onclick="openEditAccountModal('card','${c.id}')" class="cursor-pointer border p-4 rounded-xl hover:border-indigo-300 transition bg-white"><div class="font-bold">${c.name}</div><div class="text-xs text-slate-500 mb-2">${c.role}</div><div class="flex justify-between border-t pt-2"><div class="text-lg font-bold text-indigo-600">${formatYen(s)}</div><div class="text-right text-[10px]"><div class="font-bold text-slate-800">${dBank?dBank.name:''} (${c.debitDay})</div></div></div></div>`; }).join('');
-      document.getElementById('emoneyGrid').innerHTML = state.emoney.map(e => { const s = state.transactions.filter(t=>t.method===e.id && t.date.startsWith(`${currentYear}-${String(currentMonth).padStart(2,'0')}`)).reduce((s,t)=>s+t.amount,0); return `<div onclick="openEditAccountModal('emoney','${e.id}')" class="cursor-pointer border p-4 rounded-xl hover:border-rose-400 transition bg-white"><div class="flex items-center gap-2 mb-2"><span class="w-8 h-8 rounded-lg text-white font-bold text-xs flex items-center justify-center ${e.badgeBg}">${e.badge}</span><div><div class="text-sm font-bold">${e.name}</div><div class="text-[10px] text-slate-500">${e.role}</div></div></div><div class="flex justify-between border-t pt-2"><div><div class="text-[10px] text-slate-400">残高</div><div class="font-bold">${formatYen(e.balance)}</div></div><div class="text-right"><div class="text-[10px] text-slate-400">今月利用</div><div class="font-bold text-rose-600">${formatYen(s)}</div></div></div></div>`; }).join('');
+      const ym = `${currentYear}-${String(currentMonth).padStart(2,'0')}`;
+      document.getElementById('banksGrid').innerHTML = state.banks.map(b => `<div onclick="openEditAccountModal('bank','${b.id}')" class="cursor-pointer border p-4 rounded-xl hover:border-indigo-300 transition ${b.type==='savings'?'bg-emerald-50/60 border-emerald-200':'bg-slate-50/60'}"><div class="flex justify-between"><span class="font-bold">${b.name}</span><span class="text-[10px] px-2 py-0.5 rounded-full ${b.type==='savings'?'bg-emerald-100 text-emerald-800':'bg-slate-200 text-slate-700'}">${b.type==='savings'?'貯蓄用':'決済・引落'}</span></div><div class="text-xl font-bold my-1 tabular-nums">${formatYen(b.balance)}</div><div class="text-[11px] text-slate-500 truncate">${b.role||''}</div></div>`).join('');
+      document.getElementById('cardsGrid').innerHTML = state.cards.map(c => { const s = state.transactions.filter(t=>t.method===c.id && t.date && t.date.startsWith(ym)).reduce((sum,t)=>sum+Number(t.amount),0); const dBank = state.banks.find(b=>b.id===c.debitBank); return `<div onclick="openEditAccountModal('card','${c.id}')" class="cursor-pointer border p-4 rounded-xl hover:border-indigo-300 transition bg-white"><div class="font-bold">${c.name}</div><div class="text-xs text-slate-500 mb-2">${c.role||''}</div><div class="flex justify-between items-baseline border-t pt-2"><div class="text-lg font-bold text-indigo-600 tabular-nums">${formatYen(s)}</div><div class="text-right text-[11px] font-bold text-slate-700">${dBank?dBank.name:''} (${c.debitDay})</div></div></div>`; }).join('');
+      document.getElementById('emoneyGrid').innerHTML = state.emoney.map(e => { const s = state.transactions.filter(t=>t.method===e.id && t.date && t.date.startsWith(ym)).reduce((sum,t)=>sum+Number(t.amount),0); return `<div onclick="openEditAccountModal('emoney','${e.id}')" class="cursor-pointer border p-4 rounded-xl hover:border-rose-400 transition bg-white"><div class="flex items-center gap-2 mb-2"><span class="w-8 h-8 rounded-lg text-white font-bold text-xs flex items-center justify-center ${e.badgeBg||'bg-slate-700'}">${e.badge||'¥'}</span><div><div class="text-sm font-bold">${e.name}</div><div class="text-[10px] text-slate-500">${e.role||''}</div></div></div><div class="flex justify-between border-t pt-2"><div><div class="text-[10px] text-slate-400">残高</div><div class="font-bold tabular-nums">${formatYen(e.balance)}</div></div><div class="text-right"><div class="text-[10px] text-slate-400">今月利用</div><div class="font-bold text-rose-600 tabular-nums">${formatYen(s)}</div></div></div></div>`; }).join('');
     }
 
     function renderScheduleTab() {
-      document.getElementById('debitBankSummaryGrid').innerHTML = state.banks.filter(b=>b.type!=='savings').map(b => { const u=state.fixedItems.filter(f=>f.bank===b.id&&!f.paid).reduce((s,f)=>s+f.amount,0); if(u===0) return ''; const ok=b.balance>=u; return `<div class="p-4 rounded-xl border ${ok?'bg-slate-50':'bg-rose-50 border-rose-300'}"><div class="flex justify-between"><span class="font-bold">${b.name}</span><span class="text-xs font-bold ${ok?'text-emerald-600':'text-rose-600'}">${ok?'残高充足':'要入金'}</span></div><div class="text-xs mt-1">残高: ${formatYen(b.balance)}</div><div class="text-xs border-t pt-2 mt-2">未引落: <strong>${formatYen(u)}</strong></div></div>`; }).join('');
+      document.getElementById('debitBankSummaryGrid').innerHTML = state.banks.filter(b=>b.type!=='savings').map(b => { const u=state.fixedItems.filter(f=>f.bank===b.id&&!f.paid).reduce((s,f)=>s+Number(f.amount),0); if(u===0) return ''; const ok=Number(b.balance)>=u; return `<div class="p-4 rounded-xl border ${ok?'bg-slate-50':'bg-rose-50 border-rose-300'}"><div class="flex justify-between"><span class="font-bold">${b.name}</span><span class="text-xs font-bold ${ok?'text-emerald-600':'text-rose-600'}">${ok?'残高充足':'要入金'}</span></div><div class="text-xs mt-1">残高: ${formatYen(b.balance)}</div><div class="text-xs border-t pt-2 mt-2">未引落: <strong>${formatYen(u)}</strong></div></div>`; }).join('');
       const sorted = [...state.fixedItems].sort((a,b)=>a.day-b.day);
-      document.getElementById('fixedScheduleBody').innerHTML = sorted.map(i => { const b=state.banks.find(x=>x.id===i.bank); return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-2 font-bold tabular-nums">毎月${i.day}日</td><td class="py-2.5 px-2 font-semibold">${i.name}</td><td class="py-2.5 px-2 text-xs">${b?b.name:i.bank}</td><td class="py-2.5 px-2 text-right font-bold">${formatYen(i.amount)}</td><td class="py-2.5 px-2 text-center"><button onclick="toggleFixedPaid('${i.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${i.paid?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${i.paid?'✓ 引落済':'引落予定'}</button></td><td class="py-2.5 px-2 text-center"><button onclick="deleteFixedItem('${i.id}')" class="text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join('');
+      document.getElementById('fixedScheduleBody').innerHTML = sorted.map(i => { const b=state.banks.find(x=>x.id===i.bank); return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-2 font-bold tabular-nums">毎月${i.day}日</td><td class="py-2.5 px-2 font-semibold">${i.name}</td><td class="py-2.5 px-2 text-xs">${b?b.name:i.bank}</td><td class="py-2.5 px-2 text-right font-bold tabular-nums">${formatYen(i.amount)}</td><td class="py-2.5 px-2 text-center"><button onclick="toggleFixedPaid('${i.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${i.paid?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${i.paid?'✓ 引落済':'引落予定'}</button></td><td class="py-2.5 px-2 text-center"><button onclick="deleteFixedItem('${i.id}')" class="text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join('');
     }
 
-    // CSV LOGIC
-    let parsedCsvRows = [];
-    function openCsvImportModal() { document.getElementById('csvImportModal').classList.remove('hidden'); document.getElementById('csvImportModal').classList.add('flex'); }
+    // CSV Importer (with Shift-JIS auto-detect, auto-category, duplicate skip, reparse)
+    function openCsvImportModal() {
+      updateDynamicSelects();
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('csvPreviewSection').classList.add('hidden');
+      document.getElementById('confirmCsvImportBtn').disabled = true;
+      currentCsvRawBuffer = null; parsedCsvRows = [];
+      document.getElementById('csvImportModal').classList.remove('hidden'); document.getElementById('csvImportModal').classList.add('flex');
+    }
     function handleCsvFileSelect(e) {
       const file = e.target.files[0]; if(!file) return;
       const reader = new FileReader();
-      reader.onload = e => { const text = new TextDecoder('utf-8').decode(e.target.result).includes('\uFFFD') ? new TextDecoder('shift-jis').decode(e.target.result) : new TextDecoder('utf-8').decode(e.target.result); parseCsvText(text); };
+      reader.onload = ev => { currentCsvRawBuffer = ev.target.result; reparseCurrentCsv(); };
       reader.readAsArrayBuffer(file);
     }
-    function parseCsvText(text) {
+    function autoCategorize(merchant, method, amount) {
+      const t = (merchant||'').toLowerCase();
+      if(method==='icoca' || /jr|地下鉄|メトロ|阪急|阪神|京阪|南海|近鉄|バス|タクシー|etc/.test(t)) return '交通費';
+      if(method==='cokeon' || /coke|コカ|自販機/.test(t) || (amount>0 && amount<=180 && (t===''||t==='支払い'||t==='paypay決済'))) return '飲料・自販機';
+      if(/amazon|アマゾン|楽天|yahoo|zozo|メルカリ/.test(t)) return 'Amazon・ネット通販';
+      if(/マツキヨ|マツモトキヨシ|ウエルシア|スギ薬局|ココカラ|ダイソー|セリア|ニトリ|無印|ドラッグ/.test(t)) return '日用品・ドラッグストア';
+      if(/セブン|ローソン|ファミマ|ファミリーマート|ライフ|イオン|スーパー|業務スーパー|成城石井|パン/.test(t)) return '食費';
+      if(/スタバ|ドトール|コメダ|マクドナルド|すき家|吉野家|松屋|サイゼ|ガスト|ラーメン|カフェ|焼肉|焼鳥|居酒屋/.test(t)) return '外食・カフェ';
+      if(/電気|ガス|水道|ntt|ドコモ|ソフトバンク|au|楽天モバイル|nhk/.test(t)) return '水道光熱・通信費';
+      return 'その他';
+    }
+    function reparseCurrentCsv() {
+      if(!currentCsvRawBuffer) return;
+      const utf8 = new TextDecoder('utf-8').decode(currentCsvRawBuffer);
+      const text = utf8.includes('\uFFFD') ? new TextDecoder('shift-jis').decode(currentCsvRawBuffer) : utf8;
       const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-      let headerMap = null; parsedCsvRows = [];
       const sourceMethod = document.getElementById('csvSourceMethod').value;
+      let headerMap = null; parsedCsvRows = [];
 
       for (let i = 0; i < lines.length; i++) {
         const cols = lines[i].split(',').map(c=>c.replace(/^"|"$/g,'').trim());
         if (cols.length < 2) continue;
         if (!headerMap && cols.some(c => /取引日|利用日|日付/.test(c))) {
-          headerMap = { dateIdx: cols.findIndex(c => /取引日|利用日|日付/.test(c)), typeIdx: cols.findIndex(c => /取引内容|種別/.test(c)), outAmountIdx: cols.findIndex(c => /出金金額|利用金額|金額/.test(c)), merchantIdx: cols.findIndex(c => /取引先|利用店名|店名|摘要/.test(c)) };
+          headerMap = { dateIdx: cols.findIndex(c => /取引日|利用日|日付/.test(c)), typeIdx: cols.findIndex(c => /取引内容|種別/.test(c)), outAmountIdx: cols.findIndex(c => /出金金額|利用金額|金額/.test(c)), merchantIdx: cols.findIndex(c => /取引先|利用店名|加盟店|店名|摘要/.test(c)) };
           if (headerMap.merchantIdx === -1) headerMap.merchantIdx = cols.findIndex(c => /内容|メモ/.test(c));
           continue;
         }
-
         let dateStr = null, amount = 0, merchant = '';
         if (headerMap && headerMap.dateIdx !== -1) {
           if (headerMap.typeIdx !== -1 && cols[headerMap.typeIdx] && !/支払|利用|出金/.test(cols[headerMap.typeIdx])) continue;
-          const m = (cols[headerMap.dateIdx]||'').match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+          const m = (cols[headerMap.dateIdx]||'').match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})/);
           if(m) dateStr = `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
-          amount = Math.abs(parseInt((cols[headerMap.outAmountIdx]||'').replace(/[,¥\-\s]/g,''),10)) || 0;
+          amount = Math.abs(parseInt((cols[headerMap.outAmountIdx]||'').replace(/[,¥円\-\s]/g,''),10)) || 0;
           merchant = headerMap.merchantIdx !== -1 ? cols[headerMap.merchantIdx] : '';
-          
           if(!merchant || merchant === '支払い' || merchant === '-') {
-             const alt = cols.find((c,idx) => idx!==headerMap.dateIdx && idx!==headerMap.typeIdx && idx!==headerMap.outAmountIdx && c && c!=='支払い' && !/^[\d,.\-]+$/.test(c));
-             if(alt) merchant = alt;
-          }
-        } else {
-          for (const c of cols) {
-            if (!dateStr) { const d = (c||'').match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/); if(d){ dateStr=`${d[1]}-${String(d[2]).padStart(2,'0')}-${String(d[3]).padStart(2,'0')}`; continue; } }
-            const numClean = c.replace(/[,¥\s"]/g, '');
-            if (/^-?\d+$/.test(numClean) && Math.abs(parseInt(numClean, 10)) > 0 && amount === 0) amount = Math.abs(parseInt(numClean, 10));
-            else if (c.length > 1 && c !== '支払い' && !/^\d+$/.test(numClean) && !merchant) merchant = c;
+            const alt = cols.find((c,idx) => idx!==headerMap.dateIdx && idx!==headerMap.typeIdx && idx!==headerMap.outAmountIdx && c && c!=='支払い' && !/^[\d,.\-\s]+$/.test(c));
+            if(alt) merchant = alt;
           }
         }
         if(!dateStr || !amount) continue;
-        parsedCsvRows.push({ date: dateStr, amount, note: merchant||'PayPay決済', category: 'その他', method: sourceMethod });
+        const cleanNote = (merchant && merchant !== '-') ? merchant : 'PayPay決済';
+        const isDup = state.transactions.some(ex => ex.date===dateStr && Number(ex.amount)===amount && ex.method===sourceMethod && (ex.note||'').trim()===cleanNote.trim());
+        parsedCsvRows.push({ date: dateStr, amount, note: cleanNote, category: autoCategorize(cleanNote, sourceMethod, amount), method: sourceMethod, isDup });
       }
+      const newRows = parsedCsvRows.filter(r => !r.isDup);
       document.getElementById('csvPreviewSection').classList.remove('hidden');
-      document.getElementById('csvNewCount').textContent = parsedCsvRows.length + '件';
-      document.getElementById('csvTotalAmount').textContent = formatYen(parsedCsvRows.reduce((s,r)=>s+r.amount,0));
-      document.getElementById('confirmCsvImportBtn').disabled = parsedCsvRows.length === 0;
-      document.getElementById('csvPreviewBody').innerHTML = parsedCsvRows.map(r => `<tr><td class="py-1 px-2 border-b">${r.date}</td><td class="py-1 px-2 border-b truncate max-w-[150px]">${r.note}</td><td class="py-1 px-2 border-b text-right font-bold">${r.amount}</td></tr>`).join('');
+      document.getElementById('csvNewCount').textContent = `${newRows.length}件`;
+      document.getElementById('csvDupCount').textContent = `${parsedCsvRows.length - newRows.length}件`;
+      document.getElementById('csvTotalAmount').textContent = formatYen(newRows.reduce((s,r)=>s+r.amount,0));
+      document.getElementById('confirmCsvImportBtn').disabled = newRows.length === 0;
+      document.getElementById('csvPreviewBody').innerHTML = parsedCsvRows.map(r => `<tr class="${r.isDup?'text-slate-400 bg-slate-50':''}"><td class="py-1.5 px-2 border-b tabular-nums">${r.date}</td><td class="py-1.5 px-2 border-b truncate max-w-[140px]">${r.note}</td><td class="py-1.5 px-2 border-b text-[11px]">${r.category}</td><td class="py-1.5 px-2 border-b text-right font-bold tabular-nums">${formatYen(r.amount)}</td><td class="py-1.5 px-2 border-b text-center text-[10px]">${r.isDup?'重複':'新規'}</td></tr>`).join('');
     }
     function executeCsvImport() {
-      parsedCsvRows.forEach((r,i) => { state.transactions.unshift({ id: 'csv_'+Date.now()+'_'+i, date: r.date, method: r.method, category: r.category, note: r.note, amount: r.amount }); });
+      const newRows = parsedCsvRows.filter(r => !r.isDup);
+      newRows.forEach((r,i) => { state.transactions.unshift({ id: 'csv_'+Date.now()+'_'+i, date: r.date, method: r.method, category: r.category, note: r.note, amount: r.amount }); });
+      if(newRows[0] && newRows[0].date) { const p = newRows[0].date.split('-'); currentYear = parseInt(p[0],10); currentMonth = parseInt(p[1],10); }
       saveState(); closeModal('csvImportModal');
+      alert(`${newRows.length}件の明細を一括登録しました！`);
     }
 
+    // Boot
     renderAll();
+    initCloudSync();
   </script>
 </body>
 </html>
